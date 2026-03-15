@@ -1,0 +1,175 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { ArrowLeft, ArrowRight, Heart, SlidersHorizontal } from 'lucide-react'
+import { getProductsByCategory, formatPrice } from '@/lib/data'
+import type { Product } from '@/lib/types'
+import Badge from '@/components/ui/Badge'
+import Button from '@/components/ui/Button'
+import AnimatedSection, { StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection'
+
+type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'newest'
+
+function sortProducts(products: Product[], sort: SortOption): Product[] {
+  const copy = [...products]
+  switch (sort) {
+    case 'price-asc':
+      return copy.sort((a, b) => a.price - b.price)
+    case 'price-desc':
+      return copy.sort((a, b) => b.price - a.price)
+    case 'newest':
+      return copy.sort((a, b) => {
+        const aNew = a.labels.includes('new') ? 0 : 1
+        const bNew = b.labels.includes('new') ? 0 : 1
+        return aNew - bNew
+      })
+    default:
+      return copy
+  }
+}
+
+export default function BraceletsPage() {
+  const allBracelets = getProductsByCategory('bracelet')
+  const [sort, setSort] = useState<SortOption>('featured')
+  const products = sortProducts(allBracelets, sort)
+
+  return (
+    <div className="bg-black min-h-screen">
+      {/* Hero banner */}
+      <div className="relative overflow-hidden" style={{ minHeight: '55vh' }}>
+        <img
+          src="https://images.unsplash.com/photo-1638617501607-5dfb8b079ebf?w=1600&h=900&fit=crop&q=80"
+          alt="Bracelets collection"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+
+        {/* Decorative ring */}
+        <div className="absolute inset-0 flex items-center justify-end pr-[10%] opacity-10">
+          <div className="w-[45vw] max-w-[600px] aspect-square rounded-full border-2 border-gold" />
+        </div>
+
+        <div className="container-luxury relative z-10 pt-32 md:pt-40 pb-20">
+          <AnimatedSection className="flex items-center gap-2 mb-8">
+            <Link
+              href="/"
+              className="flex items-center gap-1.5 font-sans text-[0.6rem] text-silver/40 tracking-wide hover:text-gold transition-colors duration-300"
+            >
+              <ArrowLeft size={10} />
+              Home
+            </Link>
+            <span className="text-ivory/20">/</span>
+            <span className="label-brand text-gold text-[0.6rem]">Bracelets</span>
+          </AnimatedSection>
+
+          <AnimatedSection delay={0.1}>
+            <p className="label-brand text-gold text-[0.6rem] mb-4">
+              Category
+            </p>
+            <h1 className="font-serif text-display-lg text-ivory leading-tight mb-4">
+              Bracelets
+            </h1>
+            <p className="font-serif text-xl md:text-2xl text-silver/50 italic mb-6 max-w-md">
+              Worn on the wrist. Felt in the game.
+            </p>
+            <p className="font-sans text-sm text-silver/40 leading-relaxed max-w-lg">
+              From diamond-set tennis bracelets to bold chain links in solid gold, our bracelet
+              collection is built for players who carry their passion everywhere — on and off the court.
+            </p>
+          </AnimatedSection>
+        </div>
+      </div>
+
+      {/* Toolbar */}
+      <div className="border-b border-white/10 bg-black">
+        <div className="container-luxury flex items-center justify-between h-14">
+          <p className="font-sans text-xs text-silver/40">
+            {products.length} {products.length === 1 ? 'piece' : 'pieces'}
+          </p>
+
+          <div className="flex items-center gap-4">
+            <button className="flex items-center gap-2 font-sans text-[0.65rem] text-silver/40 hover:text-ivory transition-colors">
+              <SlidersHorizontal size={14} />
+              Filter
+            </button>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortOption)}
+              className="font-sans text-[0.65rem] text-silver/40 bg-transparent border-none outline-none cursor-pointer tracking-wide"
+            >
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Products grid */}
+      <div className="container-luxury py-14 md:py-20">
+        <StaggerContainer staggerDelay={0.1} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 md:gap-y-16">
+          {products.map(product => (
+            <StaggerItem key={product.id}>
+              <div className="group relative">
+                <div className="relative aspect-product overflow-hidden bg-charcoal product-card mb-4">
+                  <img
+                    src={product.images[0]?.url}
+                    alt={product.images[0]?.alt || product.name}
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.25,0,0,1)] group-hover:scale-105"
+                  />
+                  <div className="card-overlay" />
+
+                  <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+                    {product.labels.slice(0, 2).map(l => <Badge key={l} label={l} />)}
+                  </div>
+
+                  <button className="absolute top-3 right-3 z-10 p-1.5 bg-white/10 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Heart size={13} className="text-ivory" strokeWidth={1.5} />
+                  </button>
+
+                  <div className="quick-view z-10">
+                    <Button variant="gold" size="sm" href={`/products/${product.slug}`}>
+                      Quick View
+                    </Button>
+                  </div>
+                </div>
+
+                <Link href={`/products/${product.slug}`} className="block group/link space-y-1">
+                  <p className="label-brand text-silver/40 text-[0.55rem] mb-0.5">{product.collection.toUpperCase()}</p>
+                  <h3 className="font-serif text-lg text-ivory group-hover/link:text-gold transition-colors duration-300">
+                    {product.name}
+                  </h3>
+                  {product.subtitle && (
+                    <p className="font-sans text-xs text-silver/40">{product.subtitle}</p>
+                  )}
+                  <p className="font-sans text-sm text-ivory pt-1">
+                    {product.priceRange
+                      ? `From ${formatPrice(product.priceRange.min)}`
+                      : formatPrice(product.variants[0]?.price ?? product.price)}
+                  </p>
+                </Link>
+              </div>
+            </StaggerItem>
+          ))}
+        </StaggerContainer>
+      </div>
+
+      {/* Bottom navigation */}
+      <div className="bg-charcoal border-t border-white/10 py-12">
+        <div className="container-luxury flex items-center justify-between">
+          <Link href="/category/pendants" className="flex items-center gap-2 font-sans text-xs text-silver/40 tracking-editorial uppercase hover:text-gold transition-colors group">
+            <ArrowLeft size={13} className="group-hover:-translate-x-1 transition-transform duration-300" />
+            Pendants
+          </Link>
+          <Link href="/collections" className="flex items-center gap-2 font-sans text-xs text-gold tracking-editorial uppercase hover:text-gold-light transition-colors group">
+            All Collections
+            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}
