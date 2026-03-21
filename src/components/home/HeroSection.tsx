@@ -69,7 +69,7 @@ export default function HeroSection() {
           variants={fadeUp(0.05)}
           className="label-brand text-gold mb-6"
         >
-          New Collection — Spring 2025
+          Three Collections — Whisper · Chronicle · Odyssey
         </motion.p>
 
         {/* Gold rule */}
@@ -83,8 +83,8 @@ export default function HeroSection() {
           variants={fadeUp(0.12)}
           className="font-serif font-light text-display-xl text-ivory leading-[0.92] max-w-[850px] mb-6"
         >
-          Timeless Luxury<br />
-          <em className="italic text-gold not-italic">for the</em>&nbsp;Modern Game.
+          Every Piece<br />
+          <em className="italic text-gold not-italic">Holds a</em>&nbsp;Story.
         </motion.h1>
 
         {/* Subline */}
@@ -92,8 +92,8 @@ export default function HeroSection() {
           variants={fadeUp(0.2)}
           className="font-sans text-ivory/50 text-base md:text-lg max-w-sm leading-relaxed mb-12"
         >
-          Collectible pickleball jewelry crafted for athletes,
-          collectors, and those who play for legacy.
+          Luxury pickleball jewelry crafted around the moments
+          that matter — intimate, milestone, and monumental.
         </motion.p>
 
         {/* CTAs */}
@@ -102,7 +102,7 @@ export default function HeroSection() {
           className="flex flex-col sm:flex-row items-start sm:items-center gap-4"
         >
           <Button variant="gold" size="lg" href="/collections">
-            Shop the Collection
+            Explore the Collections
           </Button>
           <Button variant="ghost" size="lg" href="/custom">
             Custom Order

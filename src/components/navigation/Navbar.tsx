@@ -67,7 +67,7 @@ export default function Navbar() {
         {/* Announcement Bar */}
         <div className="bg-gold text-black text-center py-2 px-4">
           <p className="font-sans text-[0.6rem] tracking-luxury uppercase">
-            Victory Drop — 23 pieces remaining&nbsp;&nbsp;·&nbsp;&nbsp;
+            Whisper Drop — 23 pieces remaining&nbsp;&nbsp;·&nbsp;&nbsp;
             <Link href="/drops" className="underline underline-offset-2 hover:opacity-70 transition-opacity">
               Shop Now
             </Link>
@@ -322,7 +322,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
         <div className="mt-12">
           <p className="label-brand text-ivory/20 mb-5 text-[0.55rem]">Popular Searches</p>
           <div className="flex flex-wrap gap-2">
-            {['Victory Pendant', 'Gold Bracelet', 'Custom Ring', 'Championship Piece', 'Gift Under $2000'].map((term) => (
+            {['Whisper Pendant', 'Chronicle Bracelet', 'Odyssey Ring', 'Gold Earrings', 'Gift Under $2000'].map((term) => (
               <button
                 key={term}
                 onClick={() => handleSearch(term)}

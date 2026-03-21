@@ -5,55 +5,92 @@ import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import AnimatedSection, { StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection'
 import { collections } from '@/lib/data'
+import type { Collection } from '@/lib/types'
 
-const featured = collections.filter(c => c.featured)
-const remaining = collections.filter(c => !c.featured)
+const collectionStyles: Record<string, {
+  bgClass: string
+  textClass: string
+  accentClass: string
+  overlayGradient: string
+}> = {
+  whisper: {
+    bgClass: 'bg-whisper-light',
+    textClass: 'text-whisper-text',
+    accentClass: 'text-whisper-muted',
+    overlayGradient: 'from-whisper-light/95 via-whisper/40 to-transparent',
+  },
+  chronicle: {
+    bgClass: 'bg-charcoal',
+    textClass: 'text-chronicle-text',
+    accentClass: 'text-chronicle-muted',
+    overlayGradient: 'from-black/90 via-black/50 to-transparent',
+  },
+  odyssey: {
+    bgClass: 'bg-[#0A0E14]',
+    textClass: 'text-odyssey-light',
+    accentClass: 'text-odyssey-muted',
+    overlayGradient: 'from-[#0A0E14]/95 via-[#0A0E14]/50 to-transparent',
+  },
+}
 
-function CollectionCard({
-  collection,
-  large = false,
-}: {
-  collection: (typeof collections)[number]
-  large?: boolean
-}) {
+function CollectionCard({ collection }: { collection: Collection }) {
+  const style = collectionStyles[collection.tier] ?? collectionStyles.chronicle
+  const isWhisper = collection.tier === 'whisper'
+  const headingColor = isWhisper ? 'text-charcoal' : 'text-ivory'
+  const bodyColor = isWhisper ? 'text-charcoal/50' : 'text-ivory/50'
+  const labelColor = isWhisper ? 'text-whisper-text/60' : 'text-ivory/30'
+
   return (
     <Link
       href={`/collections/${collection.slug}`}
-      className={`group relative overflow-hidden block bg-charcoal ${large ? 'aspect-[3/4]' : 'aspect-[4/5]'}`}
+      className="group relative block overflow-hidden"
     >
-      {/* Collection cover image */}
-      <img
-        src={collection.coverImage}
-        alt={collection.name}
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-luxury group-hover:scale-105"
-      />
+      <div className={`relative aspect-[3/4] md:aspect-[4/5] overflow-hidden ${style.bgClass}`}>
+        {/* Cover image */}
+        <img
+          src={collection.coverImage}
+          alt={collection.name}
+          className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-50 transition-all duration-[1200ms] ease-luxury group-hover:scale-105"
+        />
 
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+        {/* Gradient overlay */}
+        <div className={`absolute inset-0 bg-gradient-to-t ${style.overlayGradient}`} />
 
-      {/* Content */}
-      <div className="absolute bottom-0 left-0 right-0 p-6">
-        {collection.isLimited && (
-          <p className="label-brand text-[0.55rem] mb-2" style={{ color: collection.colorAccent }}>
-            Limited Edition{collection.pieceCount ? ` — ${collection.pieceCount} Pieces` : ''}
+        {/* Editorial content */}
+        <div className="absolute inset-0 flex flex-col justify-end p-8 md:p-10">
+          {/* Collection tier label */}
+          <p className={`label-brand text-[0.5rem] mb-3 ${labelColor}`}>
+            {collection.mood.microCopy.browseLabel}
           </p>
-        )}
-        <h3 className={`font-serif text-ivory ${large ? 'text-3xl' : 'text-2xl'} mb-1 group-hover:text-gold transition-colors duration-500`}>
-          {collection.name}
-        </h3>
-        <p className="font-sans text-xs text-ivory/50 mb-4 line-clamp-1">
-          {collection.tagline}
-        </p>
-        <span className="flex items-center gap-2 font-sans text-[0.6rem] text-gold tracking-luxury uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          Explore <ArrowRight size={10} />
-        </span>
-      </div>
 
-      {/* Border hover */}
-      <div
-        className="absolute inset-0 border opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{ borderColor: `${collection.colorAccent}40` }}
-      />
+          {/* Collection name */}
+          <h3 className={`font-serif text-display-sm ${headingColor} mb-2 group-hover:tracking-wide transition-all duration-700`}>
+            {collection.name}
+          </h3>
+
+          {/* Narrative tagline */}
+          <p className={`font-serif text-base md:text-lg italic ${bodyColor} mb-4 leading-relaxed max-w-sm`}>
+            &ldquo;{collection.tagline}&rdquo;
+          </p>
+
+          {/* Narrative description */}
+          <p className={`font-sans text-xs ${bodyColor} leading-relaxed mb-6 max-w-xs line-clamp-2`}>
+            {collection.narrativeTagline}
+          </p>
+
+          {/* CTA */}
+          <span className={`flex items-center gap-2 font-sans text-[0.6rem] tracking-luxury uppercase ${style.textClass} opacity-60 group-hover:opacity-100 transition-opacity duration-500`}>
+            {collection.mood.microCopy.cardCta}
+            <ArrowRight size={10} className="group-hover:translate-x-1 transition-transform duration-300" />
+          </span>
+        </div>
+
+        {/* Border hover accent */}
+        <div
+          className="absolute inset-0 border opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+          style={{ borderColor: `${collection.colorAccent}40` }}
+        />
+      </div>
     </Link>
   )
 }
@@ -67,8 +104,8 @@ export default function CollectionsGrid() {
           <div>
             <p className="label-brand text-black/40 mb-4">The Collections</p>
             <h2 className="font-serif text-display-md text-black leading-tight">
-              Seven worlds.<br />
-              One house.
+              Three worlds.<br />
+              One story.
             </h2>
           </div>
           <Link
@@ -80,26 +117,11 @@ export default function CollectionsGrid() {
           </Link>
         </AnimatedSection>
 
-        {/* Main grid */}
-        <StaggerContainer staggerDelay={0.09} className="grid grid-cols-12 gap-4 md:gap-5">
-
-          {/* Large featured — row 1 left */}
-          {featured[0] && (
-            <StaggerItem className="col-span-12 md:col-span-7">
-              <CollectionCard collection={featured[0]} large />
-            </StaggerItem>
-          )}
-
-          {/* Stacked right — row 1 */}
-          <div className="col-span-12 md:col-span-5 flex flex-col gap-4 md:gap-5">
-            {featured[1] && <CollectionCard collection={featured[1]} />}
-            {featured[2] && <CollectionCard collection={featured[2]} />}
-          </div>
-
-          {/* Bottom row — remaining 3 */}
-          {remaining.slice(0, 3).map((col) => (
-            <StaggerItem key={col.id} className="col-span-12 sm:col-span-4">
-              <CollectionCard collection={col} />
+        {/* Three immersive collection cards */}
+        <StaggerContainer staggerDelay={0.12} className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+          {collections.map((collection) => (
+            <StaggerItem key={collection.id}>
+              <CollectionCard collection={collection} />
             </StaggerItem>
           ))}
         </StaggerContainer>

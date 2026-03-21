@@ -11,10 +11,10 @@ import EmailCapture from '@/components/home/EmailCapture'
 export const metadata: Metadata = {
   title: 'PIQUÉ — Luxury Pickleball Jewelry',
   description:
-    'A modern luxury jewelry brand for pickleball culture. Collectible 18k gold pieces, limited editions, and fully custom commissions.',
+    'A modern luxury jewelry brand for pickleball culture. Three story-driven collections — Whisper, Chronicle, Odyssey — in 18k gold, diamonds, and bespoke commissions.',
   openGraph: {
     title: 'PIQUÉ — Luxury Pickleball Jewelry',
-    description: 'Timeless luxury for the modern game.',
+    description: 'Every piece holds a story.',
   },
 }
 
@@ -23,7 +23,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'JewelryStore',
   name: 'PIQUÉ',
-  description: 'Luxury pickleball jewelry brand. 18k gold, diamonds, fully custom.',
+  description: 'Luxury pickleball jewelry brand. Three collections: Whisper, Chronicle, Odyssey. 18k gold, diamonds, fully custom.',
   url: 'https://pique-jewelry.com',
   priceRange: '$$$',
   currenciesAccepted: 'USD',
@@ -32,9 +32,9 @@ const structuredData = {
     '@type': 'OfferCatalog',
     name: 'Luxury Pickleball Jewelry Collections',
     itemListElement: [
-      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Victory Pendant', price: '2800', priceCurrency: 'USD' } },
-      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Court Tennis Bracelet', price: '6500', priceCurrency: 'USD' } },
-      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Noir Paddle Ring', price: '3400', priceCurrency: 'USD' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'First Light Pendant', price: '850', priceCurrency: 'USD' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Constellation Bracelet', price: '8500', priceCurrency: 'USD' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Turning Point Ring', price: '3400', priceCurrency: 'USD' } },
     ],
   },
 }

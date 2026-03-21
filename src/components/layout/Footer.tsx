@@ -5,11 +5,9 @@ import { Instagram, Youtube, ArrowRight } from 'lucide-react'
 
 const footerLinks = {
   Collections: [
-    { label: 'Victory', href: '/collections/victory' },
-    { label: 'Noir', href: '/collections/noir' },
-    { label: 'Crown', href: '/collections/crown' },
-    { label: 'Signature', href: '/collections/signature' },
-    { label: 'Legacy', href: '/collections/legacy' },
+    { label: 'Whisper', href: '/collections/whisper' },
+    { label: 'Chronicle', href: '/collections/chronicle' },
+    { label: 'Odyssey', href: '/collections/odyssey' },
     { label: 'View All', href: '/collections' },
   ],
   Shop: [

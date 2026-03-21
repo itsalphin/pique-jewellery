@@ -36,6 +36,25 @@ const config: Config = {
           light: '#E8E8E8',
           dark: '#909090',
         },
+        // Collection palettes
+        whisper: {
+          DEFAULT: '#E8DFC8',
+          light: '#FAF8F3',
+          muted: '#C9B98A',
+          text: '#9A8B6C',
+        },
+        chronicle: {
+          DEFAULT: '#C9A84C',
+          light: '#E8C967',
+          muted: '#9A7A2E',
+          text: '#E8C967',
+        },
+        odyssey: {
+          DEFAULT: '#B8C4D4',
+          light: '#D4DCE8',
+          muted: '#8A96A8',
+          text: '#D4DCE8',
+        },
       },
       fontFamily: {
         serif: ['var(--font-cormorant)', 'Georgia', 'Times New Roman', 'serif'],

@@ -29,6 +29,7 @@ export interface Product {
   subtitle?: string
   description: string
   longDescription?: string
+  storySnippet: string
   category: ProductCategory
   collection: string
   labels: ProductLabel[]
@@ -87,12 +88,35 @@ export interface CustomOrder {
 
 // ─── Collection Types ───────────────────────────────────────────────────────
 
+export type CollectionTier = 'whisper' | 'chronicle' | 'odyssey'
+
+export interface CollectionMood {
+  palette: {
+    accent: string
+    accentLight: string
+    accentMuted: string
+    gradient: string
+    overlayFrom: string
+    overlayTo: string
+    textAccent: string
+  }
+  editorialVoice: string
+  microCopy: {
+    browseLabel: string
+    cardCta: string
+    emptyState: string
+  }
+}
+
 export interface Collection {
   id: string
   slug: string
   name: string
+  tier: CollectionTier
   tagline: string
+  narrativeTagline: string
   description: string
+  editorialIntro: string
   coverImage: string
   bannerImage: string
   products: string[]
@@ -102,6 +126,8 @@ export interface Collection {
   pieceCount?: number
   sport: string
   colorAccent: string
+  mood: CollectionMood
+  priceRange: { min: number; max: number }
   sortOrder: number
 }
 

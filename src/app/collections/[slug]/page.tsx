@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Heart, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
 import {
   getCollectionBySlug,
   getProductsByCollection,
@@ -11,6 +11,7 @@ import {
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import AnimatedSection, { StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection'
+import CollectionProductGrid from './CollectionProductGrid'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -37,26 +38,44 @@ export default async function CollectionPage({ params }: Props) {
   if (!collection) notFound()
 
   const products = getProductsByCollection(slug)
+  const isWhisper = collection.tier === 'whisper'
+  const isOdyssey = collection.tier === 'odyssey'
+
+  // Dynamic styles based on collection tier
+  const heroBg = isWhisper
+    ? 'bg-whisper-light'
+    : isOdyssey
+    ? 'bg-[#0A0E14]'
+    : 'bg-charcoal'
+
+  const headingColor = isWhisper ? 'text-charcoal' : 'text-ivory'
+  const bodyColor = isWhisper ? 'text-charcoal/50' : 'text-silver/40'
+  const taglineColor = isWhisper ? 'text-whisper-text' : `text-[${collection.mood.palette.textAccent}]`
+  const labelColor = isWhisper ? 'text-whisper-text/60' : 'text-gold'
+  const cardBg = isWhisper ? 'bg-white' : 'bg-charcoal'
 
   return (
-    <div className="bg-black min-h-screen">
+    <div className={`${isWhisper ? 'bg-whisper-light' : 'bg-black'} min-h-screen`}>
       {/* Hero banner */}
-      <div
-        className="relative overflow-hidden"
-        style={{ minHeight: '55vh' }}
-      >
+      <div className={`relative overflow-hidden ${heroBg}`} style={{ minHeight: '60vh' }}>
         {/* Background */}
         <div
           className="absolute inset-0"
-          style={{
-            background: `linear-gradient(135deg, ${collection.colorAccent}25 0%, #111111 45%, #0a0a0a 100%)`,
-          }}
+          style={{ background: collection.mood.palette.gradient }}
         />
+
         {/* Decorative ring */}
         <div className="absolute inset-0 flex items-center justify-end pr-[10%] opacity-10">
-          <div className="w-[45vw] max-w-[600px] aspect-square rounded-full border-2" style={{ borderColor: collection.colorAccent }} />
+          <div
+            className="w-[45vw] max-w-[600px] aspect-square rounded-full border-2 transition-transform duration-[1200ms]"
+            style={{ borderColor: collection.colorAccent }}
+          />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
+
+        {/* Content overlay */}
+        {!isWhisper && (
+          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
+        )}
 
         {/* Content */}
         <div className="container-luxury relative z-10 pt-32 md:pt-40 pb-20">
@@ -64,124 +83,51 @@ export default async function CollectionPage({ params }: Props) {
           <AnimatedSection className="flex items-center gap-2 mb-8">
             <Link
               href="/collections"
-              className="flex items-center gap-1.5 font-sans text-[0.6rem] text-silver/40 tracking-wide hover:text-gold transition-colors duration-300"
+              className={`flex items-center gap-1.5 font-sans text-[0.6rem] ${bodyColor} tracking-wide hover:text-gold transition-colors duration-300`}
             >
               <ArrowLeft size={10} />
               Collections
             </Link>
-            <span className="text-ivory/20">/</span>
-            <span className="label-brand text-gold text-[0.6rem]">{collection.name}</span>
+            <span className={isWhisper ? 'text-charcoal/20' : 'text-ivory/20'}>/</span>
+            <span className={`label-brand text-[0.6rem]`} style={{ color: collection.mood.palette.textAccent }}>
+              {collection.name}
+            </span>
           </AnimatedSection>
 
           <AnimatedSection delay={0.1}>
-            {collection.isLimited && (
-              <p className="label-brand text-[0.6rem] mb-4" style={{ color: collection.colorAccent }}>
-                Limited Edition{collection.pieceCount ? ` — ${collection.pieceCount} Pieces` : ''}
-              </p>
-            )}
-            <h1 className="font-serif text-display-lg text-ivory leading-tight mb-4">
+            {/* Tier label */}
+            <p className={`label-brand text-[0.5rem] mb-4`} style={{ color: collection.mood.palette.textAccent }}>
+              {collection.mood.microCopy.browseLabel}
+            </p>
+
+            {/* Collection name */}
+            <h1 className={`font-serif text-display-lg ${headingColor} leading-tight mb-4`}>
               {collection.name}
             </h1>
-            <p className="font-serif text-xl md:text-2xl text-ivory/60 italic mb-6 max-w-md">
-              {collection.tagline}
+
+            {/* Narrative tagline */}
+            <p className={`font-serif text-xl md:text-2xl italic mb-6 max-w-md`} style={{ color: `${collection.mood.palette.textAccent}99` }}>
+              &ldquo;{collection.tagline}&rdquo;
             </p>
-            <p className="font-sans text-sm text-silver/40 leading-relaxed max-w-lg">
-              {collection.description}
+
+            {/* Editorial intro */}
+            <p className={`font-sans text-sm ${bodyColor} leading-relaxed max-w-lg`}>
+              {collection.editorialIntro}
             </p>
           </AnimatedSection>
         </div>
       </div>
 
-      {/* Toolbar */}
-      <div className="border-b border-white/10 bg-black">
-        <div className="container-luxury flex items-center justify-between h-14">
-          <p className="font-sans text-xs text-silver/40">
-            {products.length} {products.length === 1 ? 'piece' : 'pieces'}
-          </p>
-
-          <div className="flex items-center gap-4">
-            <button className="flex items-center gap-2 font-sans text-[0.65rem] text-silver/40 hover:text-ivory transition-colors">
-              <SlidersHorizontal size={14} />
-              Filter
-            </button>
-            <select className="font-sans text-[0.65rem] text-silver/40 bg-transparent border-none outline-none cursor-pointer tracking-wide">
-              <option>Sort: Featured</option>
-              <option>Price: Low to High</option>
-              <option>Price: High to Low</option>
-              <option>Newest</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Products grid */}
-      <div className="container-luxury py-14 md:py-20">
-        {products.length > 0 ? (
-          <StaggerContainer staggerDelay={0.1} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 md:gap-y-16">
-            {products.map(product => (
-              <StaggerItem key={product.id}>
-                <div className="group relative">
-                  {/* Image */}
-                  <div className="relative aspect-product overflow-hidden bg-charcoal product-card mb-4">
-                    <img
-                      src={product.images[0]?.url}
-                      alt={product.images[0]?.alt || product.name}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.25,0,0,1)] group-hover:scale-105"
-                    />
-                    <div className="card-overlay" />
-
-                    {/* Badges */}
-                    <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-                      {product.labels.slice(0, 2).map(l => <Badge key={l} label={l} />)}
-                    </div>
-
-                    {/* Wishlist */}
-                    <button className="absolute top-3 right-3 z-10 p-1.5 bg-white/10 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Heart size={13} className="text-ivory" strokeWidth={1.5} />
-                    </button>
-
-                    {/* Quick view */}
-                    <div className="quick-view z-10">
-                      <Button variant="gold" size="sm" href={`/products/${product.slug}`}>
-                        Quick View
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Info */}
-                  <Link href={`/products/${product.slug}`} className="block group/link space-y-1">
-                    <h3 className="font-serif text-lg text-ivory group-hover/link:text-gold transition-colors duration-300">
-                      {product.name}
-                    </h3>
-                    {product.subtitle && (
-                      <p className="font-sans text-xs text-silver/40">{product.subtitle}</p>
-                    )}
-                    <p className="font-sans text-sm text-ivory pt-1">
-                      {product.priceRange
-                        ? `From ${formatPrice(product.priceRange.min)}`
-                        : formatPrice(product.variants[0]?.price ?? product.price)}
-                    </p>
-                  </Link>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        ) : (
-          /* Empty state */
-          <div className="text-center py-24">
-            <p className="font-serif text-2xl text-silver/40 mb-4">Coming Soon</p>
-            <p className="font-sans text-sm text-ivory/30 mb-8">
-              This collection is being prepared. Join the list to be notified at launch.
-            </p>
-            <Button variant="outline" href="/membership">Notify Me</Button>
-          </div>
-        )}
-      </div>
+      {/* Product grid with filtering */}
+      <CollectionProductGrid
+        products={products}
+        collection={collection}
+      />
 
       {/* Collection navigation */}
-      <div className="bg-charcoal border-t border-white/10 py-12">
+      <div className={`${isWhisper ? 'bg-whisper border-t border-whisper-muted/20' : 'bg-charcoal border-t border-white/10'} py-12`}>
         <div className="container-luxury flex items-center justify-between">
-          <Link href="/collections" className="flex items-center gap-2 font-sans text-xs text-silver/40 tracking-editorial uppercase hover:text-gold transition-colors group">
+          <Link href="/collections" className={`flex items-center gap-2 font-sans text-xs ${bodyColor} tracking-editorial uppercase hover:text-gold transition-colors group`}>
             <ArrowLeft size={13} className="group-hover:-translate-x-1 transition-transform duration-300" />
             All Collections
           </Link>

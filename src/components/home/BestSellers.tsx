@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 import AnimatedSection, { StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
-import { getFeaturedProducts, formatPrice } from '@/lib/data'
+import { getFeaturedProducts, formatPrice, getCollectionBySlug } from '@/lib/data'
 import type { Product } from '@/lib/types'
 
 const metalColors: Record<string, string> = {
@@ -18,7 +18,7 @@ const metalColors: Record<string, string> = {
 }
 
 function ProductCard({ product }: { product: Product }) {
-  const primaryVariant = product.variants[0]
+  const collection = getCollectionBySlug(product.collection)
 
   return (
     <div className="group relative">
@@ -49,15 +49,15 @@ function ProductCard({ product }: { product: Product }) {
           <Heart size={14} className="text-ivory" strokeWidth={1.5} />
         </button>
 
-        {/* Quick View */}
+        {/* Discover CTA */}
         <div className="quick-view z-10">
           <Button variant="gold" size="sm" href={`/products/${product.slug}`}>
-            Quick View
+            Discover the Story
           </Button>
         </div>
       </div>
 
-      {/* Product info */}
+      {/* Product info — story-first */}
       <div className="space-y-1">
         {/* Metal swatches */}
         {product.variants.length > 1 && (
@@ -74,20 +74,28 @@ function ProductCard({ product }: { product: Product }) {
         )}
 
         <Link href={`/products/${product.slug}`} className="block group/link">
-          <p className="label-brand text-black/40 text-[0.55rem] mb-0.5">{product.collection.toUpperCase()}</p>
+          {/* Collection name */}
+          <p className="label-brand text-black/30 text-[0.55rem] mb-0.5">
+            {collection?.name?.toUpperCase() ?? product.collection.toUpperCase()}
+          </p>
+
+          {/* Product name */}
           <h3 className="font-serif text-lg text-black group-hover/link:text-gold transition-colors duration-300 leading-tight">
             {product.name}
           </h3>
-          {product.subtitle && (
-            <p className="font-sans text-xs text-black/40 mt-0.5">{product.subtitle}</p>
-          )}
+
+          {/* Story snippet — editorial voice */}
+          <p className="font-serif text-xs italic text-black/40 mt-1 leading-relaxed line-clamp-2">
+            {product.storySnippet}
+          </p>
         </Link>
 
-        <div className="flex items-center justify-between pt-1.5">
-          <p className="font-sans text-sm text-black">
+        {/* Price — secondary */}
+        <div className="flex items-center justify-between pt-2">
+          <p className="font-sans text-[0.7rem] text-black/40 tracking-wide">
             {product.priceRange
               ? `From ${formatPrice(product.priceRange.min)}`
-              : formatPrice(primaryVariant?.price ?? product.price)}
+              : formatPrice(product.variants[0]?.price ?? product.price)}
           </p>
           {product.isCustomizable && (
             <span className="label-brand text-gold text-[0.5rem]">Customizable</span>
@@ -109,7 +117,7 @@ export default function BestSellers() {
           <div>
             <p className="label-brand text-black/40 mb-4">Featured Pieces</p>
             <h2 className="font-serif text-display-md text-black leading-tight">
-              Signature Works
+              Stories Worth Wearing
             </h2>
           </div>
           <Link
