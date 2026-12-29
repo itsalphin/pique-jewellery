@@ -71,13 +71,17 @@ export default function OrdersPage() {
       <div className="pt-32 md:pt-40 pb-12 border-b border-white/5">
         <div className="container-luxury">
           <AnimatedSection>
-            <div className="flex items-center gap-2 mb-3">
-              <Link href="/account" className="font-sans text-[0.6rem] text-ivory/30 tracking-wide hover:text-gold transition-colors">
-                Account
-              </Link>
-              <span className="text-ivory/15">/</span>
-              <span className="label-brand text-gold text-[0.6rem]">Orders</span>
-            </div>
+            <nav aria-label="Breadcrumb" className="mb-3">
+              <ol className="flex items-center gap-2">
+                <li>
+                  <Link href="/account" className="font-sans text-[0.6rem] text-ivory/55 tracking-wide hover:text-gold transition-colors">
+                    Account
+                  </Link>
+                </li>
+                <li className="text-ivory/55" aria-hidden="true">/</li>
+                <li aria-current="page" className="label-brand text-gold text-[0.6rem]">Orders</li>
+              </ol>
+            </nav>
             <h1 className="font-serif text-display-lg text-ivory leading-tight">
               Order History
             </h1>
@@ -89,14 +93,14 @@ export default function OrdersPage() {
         {demoOrders.length === 0 ? (
           <AnimatedSection className="text-center py-20">
             <div className="w-20 h-20 border border-white/10 rounded-full flex items-center justify-center mx-auto mb-8">
-              <Package size={28} className="text-ivory/20" strokeWidth={1} />
+              <Package aria-hidden="true" size={28} className="text-ivory/55" strokeWidth={1} />
             </div>
             <p className="font-serif text-2xl text-ivory mb-3">No orders yet</p>
-            <p className="font-sans text-sm text-ivory/30 mb-10">
+            <p className="font-sans text-sm text-ivory/55 mb-10">
               When you place an order, it will appear here.
             </p>
             <Button variant="gold" size="lg" href="/collections">
-              Start Shopping <ArrowRight size={14} />
+              Start Shopping <ArrowRight aria-hidden="true" size={14} />
             </Button>
           </AnimatedSection>
         ) : (
@@ -110,21 +114,21 @@ export default function OrdersPage() {
                   <div className="p-6 border-b border-white/5 flex flex-wrap items-center justify-between gap-4">
                     <div className="flex flex-wrap items-center gap-6">
                       <div>
-                        <p className="label-brand text-ivory/20 text-[0.5rem] mb-1">Order</p>
-                        <p className="font-sans text-sm text-ivory font-medium">{order.orderNumber}</p>
+                        <p className="label-brand text-ivory/55 text-[0.5rem] mb-1">Order</p>
+                        <h2 className="font-sans text-sm text-ivory font-medium">{order.orderNumber}</h2>
                       </div>
                       <div>
-                        <p className="label-brand text-ivory/20 text-[0.5rem] mb-1">Date</p>
-                        <p className="font-sans text-sm text-ivory/50">
+                        <p className="label-brand text-ivory/55 text-[0.5rem] mb-1">Date</p>
+                        <p className="font-sans text-sm text-ivory/65">
                           {new Date(order.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                         </p>
                       </div>
                       <div>
-                        <p className="label-brand text-ivory/20 text-[0.5rem] mb-1">Total</p>
+                        <p className="label-brand text-ivory/55 text-[0.5rem] mb-1">Total</p>
                         <p className="font-sans text-sm text-ivory">${order.total.toLocaleString()}</p>
                       </div>
                       <div>
-                        <p className="label-brand text-ivory/20 text-[0.5rem] mb-1">Payment</p>
+                        <p className="label-brand text-ivory/55 text-[0.5rem] mb-1">Payment</p>
                         <span className={`font-sans text-[0.6rem] px-2 py-0.5 rounded-full ${
                           order.paymentStatus === 'paid' ? 'bg-green-500/10 text-green-400' :
                           order.paymentStatus === 'refunded' ? 'bg-red-500/10 text-red-400' :
@@ -135,34 +139,36 @@ export default function OrdersPage() {
                       </div>
                     </div>
                     {order.trackingNumber && (
-                      <p className="font-sans text-[0.6rem] text-ivory/20">
-                        Tracking: <span className="text-gold/60">{order.trackingNumber}</span>
+                      <p className="font-sans text-[0.6rem] text-ivory/55">
+                        Tracking: <span className="text-gold/80">{order.trackingNumber}</span>
                       </p>
                     )}
                   </div>
 
                   {/* Status progress */}
                   <div className="px-6 py-5 border-b border-white/5">
-                    <div className="flex items-center justify-between max-w-md">
+                    {/* The steps differ only by color, so the state of each one is also given as text */}
+                    <ol aria-label="Order progress" className="flex items-center justify-between max-w-md">
                       {STATUS_STEPS.map((step, i) => {
                         const isCompleted = i <= statusIdx
                         const isCurrent = i === statusIdx
                         const Icon = step.icon
 
                         return (
-                          <div key={step.key} className="flex items-center flex-1">
+                          <li key={step.key} aria-current={isCurrent ? 'step' : undefined} className="flex items-center flex-1">
                             <div className="flex flex-col items-center">
                               <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${
                                 isCompleted
                                   ? 'border-gold bg-gold/10'
                                   : 'border-white/10 bg-transparent'
                               }`}>
-                                <Icon size={14} className={isCompleted ? 'text-gold' : 'text-ivory/20'} strokeWidth={1.5} />
+                                <Icon aria-hidden="true" size={14} className={isCompleted ? 'text-gold' : 'text-ivory/55'} strokeWidth={1.5} />
                               </div>
                               <p className={`font-sans text-[0.5rem] mt-1.5 tracking-wide uppercase ${
-                                isCurrent ? 'text-gold' : isCompleted ? 'text-ivory/40' : 'text-ivory/15'
+                                isCurrent ? 'text-gold' : isCompleted ? 'text-ivory/80' : 'text-ivory/55'
                               }`}>
                                 {step.label}
+                                <span className="sr-only">{isCurrent ? ' (now)' : isCompleted ? ' (done)' : ' (not yet)'}</span>
                               </p>
                             </div>
                             {i < STATUS_STEPS.length - 1 && (
@@ -170,10 +176,10 @@ export default function OrdersPage() {
                                 i < statusIdx ? 'bg-gold/40' : 'bg-white/5'
                               }`} />
                             )}
-                          </div>
+                          </li>
                         )
                       })}
-                    </div>
+                    </ol>
                   </div>
 
                   {/* Items */}
@@ -186,7 +192,7 @@ export default function OrdersPage() {
                           </div>
                           <div className="flex-1">
                             <p className="font-serif text-base text-ivory">{item.name}</p>
-                            <p className="font-sans text-[0.65rem] text-ivory/30">{item.metal}</p>
+                            <p className="font-sans text-[0.65rem] text-ivory/55">{item.metal}</p>
                           </div>
                           <p className="font-sans text-sm text-ivory">${item.price.toLocaleString()}</p>
                         </div>

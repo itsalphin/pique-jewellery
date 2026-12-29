@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { Minus, Plus, X, ArrowRight, ShoppingBag, Lock, Truck, RotateCcw } from 'lucide-react'
@@ -51,8 +51,14 @@ export default function CartPage() {
     )
   }
 
-  const removeItem = (id: string) => {
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const [message, setMessage] = useState('')
+
+  // The button disappears with the item, so move focus to the heading and say what happened
+  const removeItem = (id: string, name: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id))
+    setMessage(`${name} removed from your bag`)
+    headingRef.current?.focus()
   }
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
@@ -65,13 +71,14 @@ export default function CartPage() {
       <div className="pt-32 md:pt-40 pb-12 border-b border-white/5">
         <div className="container-luxury">
           <AnimatedSection>
-            <p className="label-brand text-gold/60 text-[0.6rem] mb-3">Shopping Bag</p>
-            <h1 className="font-serif text-display-lg text-ivory leading-tight">
-              Your Bag
-              <span className="font-sans text-lg text-ivory/30 ml-3">
+            <p className="label-brand text-gold/80 text-[0.6rem] mb-3">Shopping Bag</p>
+            <h1 ref={headingRef} tabIndex={-1} className="font-serif text-display-lg text-ivory leading-tight">
+              Your Bag{' '}
+              <span className="font-sans text-lg text-ivory/55">
                 ({items.reduce((s, i) => s + i.quantity, 0)})
               </span>
             </h1>
+            <p role="status" className="sr-only">{message}</p>
           </AnimatedSection>
         </div>
       </div>
@@ -81,14 +88,14 @@ export default function CartPage() {
           /* Empty state */
           <AnimatedSection className="text-center py-20">
             <div className="w-20 h-20 border border-white/10 rounded-full flex items-center justify-center mx-auto mb-8">
-              <ShoppingBag size={28} className="text-ivory/20" strokeWidth={1} />
+              <ShoppingBag aria-hidden="true" size={28} className="text-ivory/55" strokeWidth={1} />
             </div>
-            <p className="font-serif text-2xl text-ivory mb-3">Your bag is empty</p>
-            <p className="font-sans text-sm text-ivory/30 mb-10 max-w-sm mx-auto">
+            <h2 className="font-serif text-2xl text-ivory mb-3">Your bag is empty</h2>
+            <p className="font-sans text-sm text-ivory/55 mb-10 max-w-sm mx-auto">
               Explore our collections and find a piece worthy of your legacy.
             </p>
             <Button variant="gold" size="lg" href="/collections">
-              Browse Collections <ArrowRight size={14} />
+              Browse Collections <ArrowRight aria-hidden="true" size={14} />
             </Button>
           </AnimatedSection>
         ) : (
@@ -96,16 +103,16 @@ export default function CartPage() {
             {/* Left — items */}
             <div className="lg:col-span-7">
               {/* Column headers */}
-              <div className="hidden md:grid grid-cols-12 gap-4 pb-4 border-b border-white/5">
-                <span className="col-span-6 label-brand text-ivory/20 text-[0.5rem]">Item</span>
-                <span className="col-span-2 label-brand text-ivory/20 text-[0.5rem] text-center">Quantity</span>
-                <span className="col-span-3 label-brand text-ivory/20 text-[0.5rem] text-right">Price</span>
+              <div aria-hidden="true" className="hidden md:grid grid-cols-12 gap-4 pb-4 border-b border-white/5">
+                <span className="col-span-6 label-brand text-ivory/55 text-[0.5rem]">Item</span>
+                <span className="col-span-2 label-brand text-ivory/55 text-[0.5rem] text-center">Quantity</span>
+                <span className="col-span-3 label-brand text-ivory/55 text-[0.5rem] text-right">Price</span>
                 <span className="col-span-1" />
               </div>
 
-              <div className="divide-y divide-white/5">
+              <ul className="divide-y divide-white/5">
                 {items.map((item) => (
-                  <motion.div
+                  <motion.li
                     key={item.id}
                     layout
                     exit={{ opacity: 0, x: -20 }}
@@ -123,9 +130,9 @@ export default function CartPage() {
                         </div>
                       </Link>
                       <div className="flex flex-col justify-center">
-                        <p className="label-brand text-ivory/20 text-[0.5rem] mb-1">{item.subtitle}</p>
-                        <p className="font-serif text-lg text-ivory mb-1">{item.name}</p>
-                        <p className="font-sans text-[0.65rem] text-ivory/30">{item.metal}</p>
+                        <p className="label-brand text-ivory/55 text-[0.5rem] mb-1">{item.subtitle}</p>
+                        <h2 className="font-serif text-lg text-ivory mb-1">{item.name}</h2>
+                        <p className="font-sans text-[0.65rem] text-ivory/55">{item.metal}</p>
                       </div>
                     </div>
 
@@ -133,19 +140,24 @@ export default function CartPage() {
                     <div className="col-span-5 md:col-span-2 flex items-center justify-center">
                       <div className="flex items-center border border-white/10">
                         <button
+                          type="button"
                           onClick={() => updateQty(item.id, -1)}
-                          className="p-2 text-ivory/30 hover:text-ivory transition-colors"
+                          className="p-2 text-ivory/55 hover:text-ivory transition-colors"
                           aria-label={`Decrease quantity of ${item.name}`}
                         >
-                          <Minus size={12} />
+                          <Minus aria-hidden="true" size={12} />
                         </button>
-                        <span className="w-8 text-center font-sans text-sm text-ivory" aria-live="polite">{item.quantity}</span>
+                        <span className="w-8 text-center font-sans text-sm text-ivory" aria-live="polite" aria-atomic="true">
+                          <span className="sr-only">Quantity </span>
+                          {item.quantity}
+                        </span>
                         <button
+                          type="button"
                           onClick={() => updateQty(item.id, 1)}
-                          className="p-2 text-ivory/30 hover:text-ivory transition-colors"
+                          className="p-2 text-ivory/55 hover:text-ivory transition-colors"
                           aria-label={`Increase quantity of ${item.name}`}
                         >
-                          <Plus size={12} />
+                          <Plus aria-hidden="true" size={12} />
                         </button>
                       </div>
                     </div>
@@ -156,29 +168,30 @@ export default function CartPage() {
                         ${(item.price * item.quantity).toLocaleString()}
                       </p>
                       {item.quantity > 1 && (
-                        <p className="font-sans text-[0.6rem] text-ivory/20">${item.price.toLocaleString()} each</p>
+                        <p className="font-sans text-[0.6rem] text-ivory/55">${item.price.toLocaleString()} each</p>
                       )}
                     </div>
 
                     {/* Remove */}
                     <div className="col-span-2 md:col-span-1 flex justify-end">
                       <button
-                        onClick={() => removeItem(item.id)}
-                        className="p-2 text-ivory/15 hover:text-red-400 transition-colors"
+                        type="button"
+                        onClick={() => removeItem(item.id, item.name)}
+                        className="p-2 text-ivory/55 hover:text-red-400 transition-colors"
                         aria-label={`Remove ${item.name} from cart`}
                       >
-                        <X size={14} strokeWidth={1.5} />
+                        <X aria-hidden="true" size={14} strokeWidth={1.5} />
                       </button>
                     </div>
-                  </motion.div>
+                  </motion.li>
                 ))}
-              </div>
+              </ul>
 
               {/* Continue shopping */}
               <div className="pt-6">
                 <Link
                   href="/collections"
-                  className="font-sans text-[0.65rem] text-ivory/30 tracking-luxury uppercase hover:text-gold transition-colors inline-flex items-center gap-2"
+                  className="font-sans text-[0.65rem] text-ivory/55 tracking-luxury uppercase hover:text-gold transition-colors inline-flex items-center gap-2"
                 >
                   Continue Shopping
                 </Link>
@@ -189,46 +202,46 @@ export default function CartPage() {
             <div className="lg:col-span-5">
               <div className="sticky top-32">
                 <div className="bg-charcoal border border-white/10 p-8">
-                  <p className="label-brand text-gold/60 text-[0.55rem] mb-6">Order Summary</p>
+                  <h2 className="label-brand text-gold/80 text-[0.55rem] mb-6">Order Summary</h2>
 
                   <div className="space-y-4 mb-6">
                     <div className="flex justify-between">
-                      <span className="font-sans text-sm text-ivory/40">Subtotal</span>
+                      <span className="font-sans text-sm text-ivory/60">Subtotal</span>
                       <span className="font-sans text-sm text-ivory">${subtotal.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="font-sans text-sm text-ivory/40">Shipping</span>
+                      <span className="font-sans text-sm text-ivory/60">Shipping</span>
                       <span className="font-sans text-sm text-gold">Complimentary</span>
                     </div>
                   </div>
 
                   <div className="border-t border-white/10 pt-5 mb-8">
                     <div className="flex justify-between items-center">
-                      <span className="font-sans text-sm text-ivory/50">Total</span>
+                      <span className="font-sans text-sm text-ivory/65">Total</span>
                       <span className="font-serif text-2xl text-ivory">${total.toLocaleString()}</span>
                     </div>
                   </div>
 
                   <Button variant="gold" size="lg" className="w-full justify-center mb-4">
-                    Proceed to Checkout <ArrowRight size={14} />
+                    Proceed to Checkout <ArrowRight aria-hidden="true" size={14} />
                   </Button>
 
                   <div className="flex items-center justify-center gap-1.5 mb-6">
-                    <Lock size={10} className="text-ivory/20" />
-                    <span className="font-sans text-[0.55rem] text-ivory/20">Secure checkout powered by Stripe</span>
+                    <Lock aria-hidden="true" size={10} className="text-ivory/55" />
+                    <span className="font-sans text-[0.55rem] text-ivory/55">Secure checkout powered by Stripe</span>
                   </div>
 
                   {/* Promo code */}
                   <div className="border-t border-white/10 pt-5">
-                    <p className="label-brand text-ivory/20 text-[0.5rem] mb-3">Promo Code</p>
+                    <label htmlFor="promo-code" className="label-brand text-ivory/55 text-[0.5rem] mb-3 block">Promo Code</label>
                     <div className="flex gap-2">
                       <input
+                        id="promo-code"
                         type="text"
                         placeholder="Enter code"
-                        aria-label="Promo code"
-                        className="flex-1 bg-transparent border border-white/10 focus:border-gold/40 text-ivory font-sans text-xs px-3 py-2.5 outline-none placeholder:text-ivory/15 transition-colors duration-300"
+                        className="flex-1 min-w-0 bg-transparent border border-white/40 focus:border-gold text-ivory font-sans text-xs px-3 py-2.5 outline-none placeholder:text-ivory/55 transition-colors duration-300"
                       />
-                      <button className="px-4 py-2.5 border border-white/10 font-sans text-[0.6rem] text-ivory/40 tracking-luxury uppercase hover:border-gold/40 hover:text-gold transition-all duration-300">
+                      <button type="button" className="px-4 py-2.5 border border-white/20 font-sans text-[0.6rem] text-ivory/70 tracking-luxury uppercase hover:border-gold/40 hover:text-gold transition-all duration-300">
                         Apply
                       </button>
                     </div>
@@ -243,8 +256,8 @@ export default function CartPage() {
                     { icon: RotateCcw, label: '30-Day Returns' },
                   ].map(({ icon: Icon, label }) => (
                     <div key={label} className="text-center py-4 border border-white/5">
-                      <Icon size={16} className="text-gold/40 mx-auto mb-2" strokeWidth={1.5} />
-                      <p className="font-sans text-[0.5rem] text-ivory/20 tracking-wide uppercase">{label}</p>
+                      <Icon aria-hidden="true" size={16} className="text-gold/80 mx-auto mb-2" strokeWidth={1.5} />
+                      <p className="font-sans text-[0.5rem] text-ivory/55 tracking-wide uppercase">{label}</p>
                     </div>
                   ))}
                 </div>
