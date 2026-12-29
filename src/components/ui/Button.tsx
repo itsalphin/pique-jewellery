@@ -6,7 +6,7 @@ import { clsx } from 'clsx'
 
 interface ButtonProps {
   children: ReactNode
-  variant?: 'gold' | 'ghost' | 'dark' | 'outline' | 'text'
+  variant?: 'gold' | 'ghost' | 'dark' | 'outline' | 'outlineDark' | 'text'
   size?: 'sm' | 'md' | 'lg'
   href?: string
   onClick?: () => void
@@ -15,10 +15,11 @@ interface ButtonProps {
   fullWidth?: boolean
   className?: string
   external?: boolean
+  tabIndex?: number
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 font-sans font-medium tracking-luxury uppercase transition-all duration-300 ease-luxury focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-3 select-none disabled:opacity-50 disabled:cursor-not-allowed'
+  'inline-flex items-center justify-center gap-2 font-sans font-medium tracking-luxury uppercase transition-all duration-300 ease-luxury select-none disabled:opacity-50 disabled:cursor-not-allowed'
 
 const variants = {
   gold:
@@ -29,6 +30,8 @@ const variants = {
     'bg-black text-ivory border border-white/10 hover:border-gold/40 hover:text-gold active:opacity-80',
   outline:
     'bg-transparent text-ivory border border-ivory/30 hover:border-ivory hover:bg-ivory hover:text-black active:opacity-80',
+  outlineDark: // for the light sections, where ivory text can't be seen
+    'bg-transparent text-black border border-black/50 hover:border-black hover:bg-black hover:text-ivory active:opacity-80',
   text:
     'bg-transparent text-gold p-0 tracking-editorial hover:text-gold-light underline-offset-4 hover:underline',
 }
@@ -50,6 +53,7 @@ export default function Button({
   fullWidth = false,
   className,
   external,
+  tabIndex,
 }: ButtonProps) {
   const classes = clsx(
     base,
@@ -61,18 +65,18 @@ export default function Button({
 
   if (href) {
     return external ? (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes} tabIndex={tabIndex}>
         {children}
       </a>
     ) : (
-      <Link href={href} className={classes}>
+      <Link href={href} className={classes} tabIndex={tabIndex}>
         {children}
       </Link>
     )
   }
 
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={classes}>
+    <button type={type} onClick={onClick} disabled={disabled} className={classes} tabIndex={tabIndex}>
       {children}
     </button>
   )

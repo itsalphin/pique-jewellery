@@ -25,6 +25,7 @@ const config: Config = {
           dark: '#9A7A2E',
           pale: '#F0E4B8',
           muted: '#B8943A',
+          deep: '#75591A', // gold text on the light sections: 5.4 to 1 or better
         },
         ivory: {
           DEFAULT: '#FAF8F3',
@@ -41,7 +42,7 @@ const config: Config = {
           DEFAULT: '#E8DFC8',
           light: '#FAF8F3',
           muted: '#C9B98A',
-          text: '#9A8B6C',
+          text: '#6F6147', // was #9A8B6C, 3.1 to 1 on ivory
         },
         chronicle: {
           DEFAULT: '#C9A84C',
