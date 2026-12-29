@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, ChevronRight, ArrowRight } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import Button from '@/components/ui/Button'
-import AnimatedSection, { StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection'
+import AnimatedSection from '@/components/ui/AnimatedSection'
 
 type Step = 'category' | 'metal' | 'engraving' | 'review'
 
@@ -29,8 +29,23 @@ const steps: { id: Step; label: string }[] = [
   { id: 'review', label: 'Review' },
 ]
 
+// When the step changes, focus moves to the new question, so a screen reader reads it out
+// and the keyboard doesn't skip past it
+function StepHeading({ focusOnShow, children }: { focusOnShow: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (focusOnShow) ref.current?.focus()
+  }, [focusOnShow])
+
+  return (
+    <h2 ref={ref} tabIndex={-1} className="font-serif text-2xl text-ivory mb-2">{children}</h2>
+  )
+}
+
 export default function CustomPage() {
   const [step, setStep] = useState<Step>('category')
+  const [hasMoved, setHasMoved] = useState(false)
   const [selections, setSelections] = useState<Record<string, string>>({})
   const [engraving, setEngraving] = useState('')
 
@@ -46,20 +61,25 @@ export default function CustomPage() {
     return true
   }
 
+  const goTo = (next: Step) => {
+    setHasMoved(true)
+    setStep(next)
+  }
+
   const advance = () => {
     const idx = steps.findIndex(s => s.id === step)
-    if (idx < steps.length - 1) setStep(steps[idx + 1].id)
+    if (idx < steps.length - 1) goTo(steps[idx + 1].id)
   }
 
   const back = () => {
     const idx = steps.findIndex(s => s.id === step)
-    if (idx > 0) setStep(steps[idx - 1].id)
+    if (idx > 0) goTo(steps[idx - 1].id)
   }
 
   return (
     <div className="min-h-screen bg-black">
       {/* Header */}
-      <div className="bg-black pt-24 md:pt-32 pb-16 border-b border-white/10">
+      <div className="bg-black pt-32 md:pt-40 pb-16 border-b border-white/10">
         <div className="container-luxury">
           <AnimatedSection>
             <p className="label-brand text-gold mb-4">Custom Order</p>
@@ -77,12 +97,15 @@ export default function CustomPage() {
           {/* Left — builder */}
           <div className="lg:col-span-8">
             {/* Step indicator */}
-            <div className="flex items-center gap-0 mb-12">
+            <ol aria-label="Steps" className="flex items-center gap-0 mb-12">
               {steps.map((s, i) => (
-                <div key={s.id} className="flex items-center">
+                <li key={s.id} className="flex items-center">
                   <button
-                    onClick={() => i < currentStepIdx && setStep(s.id)}
-                    className={`flex flex-col items-center group ${i <= currentStepIdx ? 'cursor-pointer' : 'cursor-default'}`}
+                    type="button"
+                    onClick={() => i < currentStepIdx && goTo(s.id)}
+                    disabled={i > currentStepIdx}
+                    aria-current={i === currentStepIdx ? 'step' : undefined}
+                    className="flex flex-col items-center group disabled:cursor-default"
                   >
                     <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center mb-1.5 transition-all duration-300 ${
                       i < currentStepIdx
@@ -92,31 +115,34 @@ export default function CustomPage() {
                         : 'border-white/10 bg-transparent'
                     }`}>
                       {i < currentStepIdx
-                        ? <Check size={12} className="text-ivory" />
-                        : <span className={`font-sans text-[0.6rem] font-medium ${i === currentStepIdx ? 'text-gold' : 'text-ivory/30'}`}>{i + 1}</span>
+                        ? <Check aria-hidden="true" size={12} className="text-black" />
+                        : <span className={`font-sans text-[0.6rem] font-medium ${i === currentStepIdx ? 'text-gold' : 'text-ivory/55'}`}>{i + 1}</span>
                       }
                     </div>
-                    <span className={`font-sans text-[0.55rem] tracking-wide uppercase ${i === currentStepIdx ? 'text-ivory' : 'text-ivory/30'}`}>
+                    <span className={`font-sans text-[0.5rem] sm:text-[0.55rem] tracking-normal sm:tracking-wide uppercase ${i === currentStepIdx ? 'text-ivory' : 'text-ivory/55'}`}>
                       {s.label}
+                      {i < currentStepIdx && <span className="sr-only"> (done)</span>}
                     </span>
                   </button>
                   {i < steps.length - 1 && (
-                    <div className={`flex-1 h-px mx-3 mb-5 min-w-[2rem] transition-colors duration-500 ${i < currentStepIdx ? 'bg-gold' : 'bg-white/10'}`} />
+                    <div className={`flex-1 h-px mx-1.5 sm:mx-3 mb-5 min-w-[0.75rem] sm:min-w-[2rem] transition-colors duration-500 ${i < currentStepIdx ? 'bg-gold' : 'bg-white/10'}`} />
                   )}
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
 
             {/* Step content */}
             <AnimatePresence mode="wait">
               {step === 'category' && (
                 <motion.div key="category" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.4, ease: [0.25, 0, 0, 1] }}>
-                  <p className="font-serif text-2xl text-ivory mb-2">What would you like?</p>
-                  <p className="font-sans text-sm text-silver/40 mb-8">Choose the type of jewelry you want to commission.</p>
-                  <div className="grid grid-cols-2 gap-4">
+                  <StepHeading focusOnShow={hasMoved}>What would you like?</StepHeading>
+                  <p className="font-sans text-sm text-silver/70 mb-8">Choose the type of jewelry you want to commission.</p>
+                  <div role="group" aria-label="Type of jewelry" className="grid grid-cols-2 gap-4">
                     {categories.map(cat => (
                       <button
                         key={cat.id}
+                        type="button"
+                        aria-pressed={selections.category === cat.id}
                         onClick={() => setSelections(s => ({ ...s, category: cat.id }))}
                         className={`text-left p-5 border-2 transition-all duration-300 ${
                           selections.category === cat.id
@@ -127,12 +153,12 @@ export default function CustomPage() {
                         {selections.category === cat.id && (
                           <div className="flex justify-end mb-2">
                             <div className="w-5 h-5 rounded-full bg-gold flex items-center justify-center">
-                              <Check size={10} className="text-ivory" />
+                              <Check aria-hidden="true" size={10} className="text-black" />
                             </div>
                           </div>
                         )}
                         <p className="font-serif text-xl text-ivory mb-1">{cat.label}</p>
-                        <p className="font-sans text-xs text-silver/40 mb-3">{cat.description}</p>
+                        <p className="font-sans text-xs text-silver/70 mb-3">{cat.description}</p>
                         <p className="label-brand text-gold text-[0.6rem]">{cat.price}</p>
                       </button>
                     ))}
@@ -142,12 +168,14 @@ export default function CustomPage() {
 
               {step === 'metal' && (
                 <motion.div key="metal" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.4, ease: [0.25, 0, 0, 1] }}>
-                  <p className="font-serif text-2xl text-ivory mb-2">Choose your metal.</p>
-                  <p className="font-sans text-sm text-silver/40 mb-8">All metals are at least 18k. The base price adjusts with your selection.</p>
-                  <div className="space-y-3">
+                  <StepHeading focusOnShow={hasMoved}>Choose your metal.</StepHeading>
+                  <p className="font-sans text-sm text-silver/70 mb-8">All metals are at least 18k. The base price adjusts with your selection.</p>
+                  <div role="group" aria-label="Metal" className="space-y-3">
                     {metals.map(metal => (
                       <button
                         key={metal.id}
+                        type="button"
+                        aria-pressed={selections.metal === metal.id}
                         onClick={() => setSelections(s => ({ ...s, metal: metal.id }))}
                         className={`w-full flex items-center gap-5 p-5 border-2 transition-all duration-300 text-left ${
                           selections.metal === metal.id
@@ -165,11 +193,11 @@ export default function CustomPage() {
                             <p className="font-sans text-xs text-gold">+${metal.modifier}</p>
                           )}
                           {metal.modifier === 0 && (
-                            <p className="font-sans text-xs text-ivory/30">Base price</p>
+                            <p className="font-sans text-xs text-ivory/55">Base price</p>
                           )}
                         </div>
                         {selections.metal === metal.id && (
-                          <Check size={16} className="text-gold flex-shrink-0" />
+                          <Check aria-hidden="true" size={16} className="text-gold flex-shrink-0" />
                         )}
                       </button>
                     ))}
@@ -179,25 +207,28 @@ export default function CustomPage() {
 
               {step === 'engraving' && (
                 <motion.div key="engraving" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.4, ease: [0.25, 0, 0, 1] }}>
-                  <p className="font-serif text-2xl text-ivory mb-2">Add your personal touch.</p>
-                  <p className="font-sans text-sm text-silver/40 mb-8">Engraving is complimentary. Up to 25 characters — initials, a name, a date, a win.</p>
+                  <StepHeading focusOnShow={hasMoved}>Add your personal touch.</StepHeading>
+                  <p className="font-sans text-sm text-silver/70 mb-8">Engraving is complimentary. Up to 25 characters — initials, a name, a date, a win.</p>
                   <div className="border border-white/10 p-6">
-                    <label className="label-brand text-silver/40 text-[0.6rem] block mb-4">Engraving Text (optional)</label>
+                    <label htmlFor="engraving" className="label-brand text-silver/70 text-[0.6rem] block mb-4">Engraving Text (optional)</label>
                     <input
+                      id="engraving"
                       type="text"
+                      maxLength={25}
+                      aria-describedby="engraving-note"
                       value={engraving}
                       onChange={e => setEngraving(e.target.value.slice(0, 25))}
                       placeholder="e.g. A.R. · 2025 · Champion"
-                      className="input-luxury text-lg font-serif"
+                      className="input-luxury input-luxury-dark text-lg font-serif"
                     />
                     <div className="flex justify-between items-center mt-2">
-                      <p className="font-sans text-[0.6rem] text-ivory/30">Italicized by hand on the reverse of the piece</p>
-                      <p className="font-sans text-[0.6rem] text-silver/40">{engraving.length}/25</p>
+                      <p id="engraving-note" className="font-sans text-[0.6rem] text-ivory/55">Italicized by hand on the reverse of the piece</p>
+                      <p className="font-sans text-[0.6rem] text-silver/70">{engraving.length}/25</p>
                     </div>
                   </div>
                   <div className="mt-6 p-5 bg-gold/5 border border-gold/20">
                     <p className="font-sans text-xs text-ivory font-medium mb-1">Complimentary engraving included</p>
-                    <p className="font-sans text-[0.65rem] text-silver/50 leading-relaxed">
+                    <p className="font-sans text-[0.65rem] text-silver/75 leading-relaxed">
                       All custom pieces include one engraving at no additional charge. Additional personalizations can be added at checkout.
                     </p>
                   </div>
@@ -206,8 +237,8 @@ export default function CustomPage() {
 
               {step === 'review' && (
                 <motion.div key="review" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.4, ease: [0.25, 0, 0, 1] }}>
-                  <p className="font-serif text-2xl text-ivory mb-2">Your configuration.</p>
-                  <p className="font-sans text-sm text-silver/40 mb-8">Review your selections before we proceed to the consultation.</p>
+                  <StepHeading focusOnShow={hasMoved}>Your configuration.</StepHeading>
+                  <p className="font-sans text-sm text-silver/70 mb-8">Review your selections before we proceed to the consultation.</p>
 
                   <div className="space-y-4 mb-8">
                     {[
@@ -216,15 +247,15 @@ export default function CustomPage() {
                       { label: 'Engraving', value: engraving || 'None' },
                     ].map(({ label, value }) => (
                       <div key={label} className="flex gap-6 py-4 border-b border-white/5">
-                        <span className="font-sans text-[0.6rem] text-ivory/30 tracking-wide uppercase w-28 flex-shrink-0">{label}</span>
+                        <span className="font-sans text-[0.6rem] text-ivory/55 tracking-wide uppercase w-28 flex-shrink-0">{label}</span>
                         <span className="font-serif text-base text-ivory">{value}</span>
                       </div>
                     ))}
                   </div>
 
-                  <div className="bg-charcoal p-6 flex items-center justify-between border border-gold/20">
+                  <div className="bg-charcoal p-6 flex flex-wrap items-center justify-between gap-4 border border-gold/20">
                     <div>
-                      <p className="label-brand text-silver/40 text-[0.55rem] mb-1">Estimated Starting Price</p>
+                      <p className="label-brand text-silver/70 text-[0.55rem] mb-1">Estimated Starting Price</p>
                       <p className="font-serif text-3xl text-ivory">From ${(totalPrice || 1200).toLocaleString()}</p>
                     </div>
                     <Button variant="gold" size="lg" href="/custom/commission">
@@ -239,10 +270,11 @@ export default function CustomPage() {
             <div className="flex items-center justify-between mt-10 pt-8 border-t border-white/5">
               {currentStepIdx > 0 ? (
                 <button
+                  type="button"
                   onClick={back}
-                  className="font-sans text-[0.65rem] text-silver/40 tracking-luxury uppercase hover:text-ivory transition-colors"
+                  className="py-1.5 font-sans text-[0.65rem] text-silver/70 tracking-luxury uppercase hover:text-ivory transition-colors"
                 >
-                  ← Back
+                  <span aria-hidden="true">← </span>Back
                 </button>
               ) : <div />}
 
@@ -253,7 +285,7 @@ export default function CustomPage() {
                   onClick={canAdvance() ? advance : undefined}
                   disabled={!canAdvance()}
                 >
-                  Continue <ChevronRight size={12} />
+                  Continue <ChevronRight aria-hidden="true" size={12} />
                 </Button>
               )}
             </div>
@@ -262,7 +294,7 @@ export default function CustomPage() {
           {/* Right — summary */}
           <div className="lg:col-span-4">
             <div className="sticky top-32 bg-charcoal p-7 border border-white/10">
-              <p className="label-brand text-gold/60 mb-5">Your Commission</p>
+              <h2 className="label-brand text-gold/80 mb-5">Your Commission</h2>
 
               {/* Visual preview */}
               <div className="aspect-square bg-black mb-6 flex items-center justify-center relative overflow-hidden border border-white/10">
@@ -282,7 +314,7 @@ export default function CustomPage() {
                     />
                   </div>
                 </div>
-                <p className="absolute bottom-3 w-full text-center label-brand text-ivory/20 text-[0.5rem]">
+                <p className="absolute bottom-3 w-full text-center label-brand text-ivory/55 text-[0.5rem]">
                   {selectedCategory?.label ?? 'Select a piece type'}
                 </p>
               </div>
@@ -295,15 +327,15 @@ export default function CustomPage() {
                   { label: 'Engraving', value: engraving || '—' },
                 ].map(({ label, value }) => (
                   <div key={label} className="flex justify-between items-center">
-                    <span className="label-brand text-ivory/30 text-[0.55rem]">{label}</span>
-                    <span className="font-sans text-xs text-ivory/70">{value ?? '—'}</span>
+                    <span className="label-brand text-ivory/55 text-[0.55rem]">{label}</span>
+                    <span className="font-sans text-xs text-ivory/80">{value ?? '—'}</span>
                   </div>
                 ))}
               </div>
 
               <div className="border-t border-white/10 pt-4 mb-6">
                 <div className="flex justify-between items-center">
-                  <span className="label-brand text-ivory/30 text-[0.55rem]">Starting From</span>
+                  <span className="label-brand text-ivory/55 text-[0.55rem]">Starting From</span>
                   <span className="font-serif text-xl text-ivory">
                     {selectedCategory ? `$${(totalPrice || 1200).toLocaleString()}` : '—'}
                   </span>
@@ -314,8 +346,8 @@ export default function CustomPage() {
               <div className="space-y-2">
                 {['Made to order — 4–6 weeks', 'Paired with a senior jeweler', 'Delivered in luxury packaging'].map(p => (
                   <div key={p} className="flex items-center gap-2">
-                    <Check size={10} className="text-gold flex-shrink-0" />
-                    <span className="font-sans text-[0.6rem] text-silver/40">{p}</span>
+                    <Check aria-hidden="true" size={10} className="text-gold flex-shrink-0" />
+                    <span className="font-sans text-[0.6rem] text-silver/70">{p}</span>
                   </div>
                 ))}
               </div>
