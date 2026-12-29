@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Inter } from 'next/font/google'
 import './globals.css'
-import Script from 'next/script'
 import Navbar from '@/components/navigation/Navbar'
 import Footer from '@/components/layout/Footer'
 import CookieConsent from '@/components/ui/CookieConsent'
+import MotionProvider from '@/components/ui/MotionProvider'
 import { organizationJsonLd } from '@/lib/seo'
 import { WishlistProvider } from '@/contexts/WishlistContext'
 import GoogleAnalytics from '@/components/analytics/GoogleAnalytics'
@@ -87,13 +87,16 @@ export default function RootLayout({
           Skip to main content
         </a>
         <WishlistProvider>
-          <GoogleAnalytics />
-          <Navbar />
-          <main id="main-content">
-            {children}
-          </main>
-          <Footer />
-          <CookieConsent />
+          <MotionProvider>
+            <GoogleAnalytics />
+            {/* First on the page, so Tab reaches the cookie choices before anything they cover */}
+            <CookieConsent />
+            <Navbar />
+            <main id="main-content" tabIndex={-1}>
+              {children}
+            </main>
+            <Footer />
+          </MotionProvider>
         </WishlistProvider>
       </body>
     </html>
