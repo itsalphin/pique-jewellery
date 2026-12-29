@@ -37,8 +37,8 @@ function CollectionCard({ collection }: { collection: Collection }) {
   const style = collectionStyles[collection.tier] ?? collectionStyles.chronicle
   const isWhisper = collection.tier === 'whisper'
   const headingColor = isWhisper ? 'text-charcoal' : 'text-ivory'
-  const bodyColor = isWhisper ? 'text-charcoal/50' : 'text-ivory/50'
-  const labelColor = isWhisper ? 'text-whisper-text/60' : 'text-ivory/30'
+  const bodyColor = isWhisper ? 'text-charcoal/75' : 'text-ivory/65'
+  const labelColor = isWhisper ? 'text-charcoal' : 'text-ivory/70'
 
   return (
     <Link
@@ -49,7 +49,7 @@ function CollectionCard({ collection }: { collection: Collection }) {
         {/* Cover image */}
         <img
           src={collection.coverImage}
-          alt={collection.name}
+          alt=""
           className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-50 transition-all duration-[1200ms] ease-luxury group-hover:scale-105"
         />
 
@@ -79,9 +79,9 @@ function CollectionCard({ collection }: { collection: Collection }) {
           </p>
 
           {/* CTA */}
-          <span className={`flex items-center gap-2 font-sans text-[0.6rem] tracking-luxury uppercase ${style.textClass} opacity-60 group-hover:opacity-100 transition-opacity duration-500`}>
+          <span className={`flex items-center gap-2 font-sans text-[0.6rem] tracking-luxury uppercase ${style.textClass}`}>
             {collection.mood.microCopy.cardCta}
-            <ArrowRight size={10} className="group-hover:translate-x-1 transition-transform duration-300" />
+            <ArrowRight aria-hidden="true" size={10} className="group-hover:translate-x-1 transition-transform duration-300" />
           </span>
         </div>
 
@@ -102,7 +102,7 @@ export default function CollectionsGrid() {
         {/* Header */}
         <AnimatedSection className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
           <div>
-            <p className="label-brand text-black/40 mb-4">The Collections</p>
+            <p className="label-brand text-black/65 mb-4">The Collections</p>
             <h2 className="font-serif text-display-md text-black leading-tight">
               Three worlds.<br />
               One story.
@@ -110,10 +110,10 @@ export default function CollectionsGrid() {
           </div>
           <Link
             href="/collections"
-            className="group flex items-center gap-2 font-sans text-xs text-black/40 tracking-editorial uppercase hover:text-gold transition-colors duration-300"
+            className="group flex items-center gap-2 font-sans text-xs text-black/65 tracking-editorial uppercase hover:text-gold-deep transition-colors duration-300"
           >
             View All Collections
-            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
+            <ArrowRight aria-hidden="true" size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
           </Link>
         </AnimatedSection>
 

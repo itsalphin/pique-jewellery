@@ -6,9 +6,15 @@ import { motion } from 'framer-motion'
 import { ArrowRight, Lock } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
-import { drops, formatPrice } from '@/lib/data'
+import { drops, products, formatPrice } from '@/lib/data'
 import type { Drop } from '@/lib/types'
 import AnimatedSection, { StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection'
+
+// A drop knows its product by id, but product pages use the slug
+function dropHref(drop: Drop) {
+  const product = products.find(p => p.id === drop.productIds[0])
+  return product ? `/products/${product.slug}` : '/drops'
+}
 
 function useCountdown(targetDate: string) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
@@ -40,7 +46,7 @@ function CountdownUnit({ value, label }: { value: number; label: string }) {
       <span className="font-serif text-2xl md:text-3xl text-ivory tabular-nums min-w-[2ch] text-center">
         {String(value).padStart(2, '0')}
       </span>
-      <span className="label-brand text-ivory/30 text-[0.5rem] mt-1">{label}</span>
+      <span className="label-brand text-ivory/55 text-[0.5rem] mt-1">{label}</span>
     </div>
   )
 }
@@ -65,13 +71,13 @@ function DropCard({ drop }: { drop: Drop }) {
         <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
           {drop.memberOnly && (
             <span className="flex items-center gap-1.5 bg-black/80 border border-gold/30 px-2.5 py-1.5">
-              <Lock size={8} className="text-gold" />
+              <Lock aria-hidden="true" size={8} className="text-gold" />
               <span className="label-brand text-gold text-[0.55rem]">Members Only</span>
             </span>
           )}
           {drop.isLive && !drop.isSoldOut && (
-            <span className="flex items-center gap-1.5 bg-gold/10 border border-gold/30 px-2.5 py-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+            <span className="flex items-center gap-1.5 bg-black/80 border border-gold/30 px-2.5 py-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse [animation-iteration-count:2]" />
               <span className="label-brand text-gold text-[0.55rem]">Live Now</span>
             </span>
           )}
@@ -79,35 +85,28 @@ function DropCard({ drop }: { drop: Drop }) {
             <Badge label="limited" size="xs" />
           )}
         </div>
-
-        {/* Quick view */}
-        <div className="quick-view z-10">
-          <Button variant="gold" size="sm" href={`/drops/${drop.id}`}>
-            View Drop
-          </Button>
-        </div>
       </div>
 
       {/* Info */}
       <div className="p-5">
-        <p className="label-brand text-gold/60 mb-2 text-[0.55rem]">
+        <p className="label-brand text-gold/80 mb-2 text-[0.55rem]">
           {drop.isLive ? 'Available Now' : `Drops ${new Date(drop.launchDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
         </p>
 
         <h3 className="font-serif text-xl text-ivory mb-0.5">{drop.name}</h3>
-        <p className="font-sans text-xs text-ivory/40 mb-4">{drop.subtitle}</p>
+        <p className="font-sans text-xs text-ivory/60 mb-4">{drop.subtitle}</p>
 
         {/* Countdown */}
         {drop.isUpcoming && (
           <div className="mb-5">
-            <p className="label-brand text-ivory/30 text-[0.5rem] mb-3">Drops In</p>
+            <p className="label-brand text-ivory/55 text-[0.5rem] mb-3">Drops In</p>
             <div className="flex items-center gap-4" role="timer" aria-label="Countdown to drop">
               <CountdownUnit value={countdown.days} label="Days" />
-              <span className="text-ivory/20 font-serif text-xl mb-3">:</span>
+              <span aria-hidden="true" className="text-ivory/55 font-serif text-xl mb-3">:</span>
               <CountdownUnit value={countdown.hours} label="Hrs" />
-              <span className="text-ivory/20 font-serif text-xl mb-3">:</span>
+              <span aria-hidden="true" className="text-ivory/55 font-serif text-xl mb-3">:</span>
               <CountdownUnit value={countdown.minutes} label="Min" />
-              <span className="text-ivory/20 font-serif text-xl mb-3">:</span>
+              <span aria-hidden="true" className="text-ivory/55 font-serif text-xl mb-3">:</span>
               <CountdownUnit value={countdown.seconds} label="Sec" />
             </div>
           </div>
@@ -117,7 +116,7 @@ function DropCard({ drop }: { drop: Drop }) {
         {drop.isLive && drop.totalPieces < 999 && (
           <div className="mb-5">
             <div className="flex justify-between items-center mb-2">
-              <span className="label-brand text-ivory/40 text-[0.55rem]">Availability</span>
+              <span className="label-brand text-ivory/60 text-[0.55rem]">Availability</span>
               <span className="label-brand text-gold text-[0.55rem]">{drop.piecesRemaining} remaining</span>
             </div>
             <div className="h-px bg-white/10">
@@ -137,7 +136,7 @@ function DropCard({ drop }: { drop: Drop }) {
             {formatPrice(drop.price)}
           </span>
           {drop.isLive ? (
-            <Button variant="gold" size="sm" href={`/products/${drop.productIds[0]}`}>
+            <Button variant="gold" size="sm" href={dropHref(drop)}>
               Shop
             </Button>
           ) : (
@@ -166,10 +165,10 @@ export default function DropsSection() {
           </div>
           <Link
             href="/drops"
-            className="flex items-center gap-2 font-sans text-xs text-ivory/40 tracking-editorial uppercase hover:text-gold transition-colors duration-300 group"
+            className="flex items-center gap-2 font-sans text-xs text-ivory/60 tracking-editorial uppercase hover:text-gold transition-colors duration-300 group"
           >
             Full Drop Calendar
-            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform duration-300" />
+            <ArrowRight aria-hidden="true" size={14} className="group-hover:translate-x-1 transition-transform duration-300" />
           </Link>
         </AnimatedSection>
 
@@ -184,7 +183,7 @@ export default function DropsSection() {
 
         {/* Bottom CTA */}
         <AnimatedSection delay={0.3} className="mt-16 text-center">
-          <p className="font-sans text-xs text-ivory/30 tracking-editorial uppercase mb-6">
+          <p className="font-sans text-xs text-ivory/55 tracking-editorial uppercase mb-6">
             Never miss a drop — join the inner circle
           </p>
           <Button variant="ghost" size="lg" href="/membership">

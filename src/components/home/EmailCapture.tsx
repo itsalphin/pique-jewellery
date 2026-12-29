@@ -47,7 +47,7 @@ export default function EmailCapture() {
             <em className="italic text-gold">Always.</em>
           </h2>
 
-          <p className="font-sans text-silver/50 text-base leading-relaxed mb-4 max-w-md mx-auto">
+          <p className="font-sans text-silver/75 text-base leading-relaxed mb-4 max-w-md mx-auto">
             Join the PIQUÉ inner circle for drop notifications, exclusive
             early access, and collector content — before anyone else.
           </p>
@@ -62,7 +62,7 @@ export default function EmailCapture() {
             ].map((perk) => (
               <span
                 key={perk}
-                className="flex items-center gap-1.5 font-sans text-[0.6rem] text-ivory/40 tracking-wide"
+                className="flex items-center gap-1.5 font-sans text-[0.6rem] text-ivory/60 tracking-wide"
               >
                 <span className="w-1 h-1 rounded-full bg-gold" />
                 {perk}
@@ -70,7 +70,10 @@ export default function EmailCapture() {
             ))}
           </div>
 
-          {/* Form */}
+          {/* Form. The status line tells screen readers that it worked. */}
+          <p role="status" className="sr-only">
+            {submitted ? "You're in the circle. Watch your inbox for the next drop notification." : ''}
+          </p>
           <AnimatePresence mode="wait">
             {!submitted ? (
               <motion.form
@@ -79,16 +82,17 @@ export default function EmailCapture() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
                 onSubmit={handleSubmit}
-                className="flex flex-col sm:flex-row items-stretch gap-0 max-w-md mx-auto border border-white/15 focus-within:border-gold/50 transition-colors duration-300"
+                className="flex flex-col sm:flex-row items-stretch gap-0 max-w-md mx-auto border border-white/40 focus-within:border-gold transition-colors duration-300"
               >
                 <input
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   required
                   placeholder="Your email address"
                   aria-label="Email address"
-                  className="flex-1 bg-transparent px-5 py-4 font-sans text-sm text-ivory placeholder:text-ivory/25 outline-none"
+                  className="flex-1 min-w-0 bg-transparent px-5 py-4 font-sans text-sm text-ivory placeholder:text-ivory/55 outline-none"
                 />
                 <button
                   type="submit"
@@ -96,10 +100,13 @@ export default function EmailCapture() {
                   className="flex-shrink-0 flex items-center gap-2 bg-gold text-black px-6 py-4 font-sans text-[0.65rem] tracking-luxury uppercase hover:bg-gold-light transition-colors duration-300 disabled:opacity-60"
                 >
                   {loading ? (
-                    <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                    <>
+                      <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                      <span className="sr-only">Joining</span>
+                    </>
                   ) : (
                     <>
-                      Join <ArrowRight size={12} />
+                      Join <ArrowRight aria-hidden="true" size={12} />
                     </>
                   )}
                 </button>
@@ -113,11 +120,11 @@ export default function EmailCapture() {
                 className="max-w-md mx-auto border border-gold/30 bg-gold/5 px-8 py-6 flex items-center gap-4"
               >
                 <div className="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center flex-shrink-0">
-                  <Check size={14} className="text-gold" />
+                  <Check aria-hidden="true" size={14} className="text-gold" />
                 </div>
                 <div className="text-left">
                   <p className="font-serif text-lg text-ivory">You&apos;re in the circle.</p>
-                  <p className="font-sans text-xs text-silver/40 mt-0.5">
+                  <p className="font-sans text-xs text-silver/70 mt-0.5">
                     Watch your inbox for the next drop notification.
                   </p>
                 </div>
@@ -125,7 +132,7 @@ export default function EmailCapture() {
             )}
           </AnimatePresence>
 
-          <p className="font-sans text-[0.6rem] text-ivory/20 mt-4 tracking-wide">
+          <p className="font-sans text-[0.6rem] text-ivory/55 mt-4 tracking-wide">
             We respect your privacy. No spam, only drops.
           </p>
         </AnimatedSection>
