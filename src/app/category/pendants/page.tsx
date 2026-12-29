@@ -2,11 +2,12 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Heart, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, ArrowRight, SlidersHorizontal } from 'lucide-react'
 import { getProductsByCategory, formatPrice } from '@/lib/data'
 import type { Product } from '@/lib/types'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
+import WishlistButton from '@/components/ui/WishlistButton'
 import AnimatedSection, { StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection'
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'newest'
@@ -40,10 +41,10 @@ export default function PendantsPage() {
       <div className="relative overflow-hidden" style={{ minHeight: '55vh' }}>
         <img
           src="https://images.unsplash.com/photo-1597058604159-8d0c35b2cc68?w=1600&h=900&fit=crop&q=80"
-          alt="Pendants collection"
+          alt=""
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/75 to-black/75 md:via-black/65 md:to-black/30" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
 
         {/* Decorative ring */}
@@ -55,26 +56,26 @@ export default function PendantsPage() {
           <AnimatedSection className="flex items-center gap-2 mb-8">
             <Link
               href="/"
-              className="flex items-center gap-1.5 font-sans text-[0.6rem] text-silver/40 tracking-wide hover:text-gold transition-colors duration-300"
+              className="flex items-center gap-1.5 font-sans text-[0.6rem] text-silver/70 tracking-wide hover:text-gold transition-colors duration-300"
             >
-              <ArrowLeft size={10} />
+              <ArrowLeft aria-hidden="true" size={10} />
               Home
             </Link>
-            <span className="text-ivory/20">/</span>
-            <span className="label-brand text-gold text-[0.6rem]">Pendants</span>
+            <span className="text-ivory/55" aria-hidden="true">/</span>
+            <span className="label-brand text-gold-light text-[0.6rem]">Pendants</span>
           </AnimatedSection>
 
           <AnimatedSection delay={0.1}>
-            <p className="label-brand text-gold text-[0.6rem] mb-4">
+            <p className="label-brand text-gold-light text-[0.6rem] mb-4">
               Category
             </p>
             <h1 className="font-serif text-display-lg text-ivory leading-tight mb-4">
               Pendants
             </h1>
-            <p className="font-serif text-xl md:text-2xl text-silver/50 italic mb-6 max-w-md">
+            <p className="font-serif text-xl md:text-2xl text-ivory/85 italic mb-6 max-w-md">
               Statement pieces that speak without words.
             </p>
-            <p className="font-sans text-sm text-silver/40 leading-relaxed max-w-lg">
+            <p className="font-sans text-sm text-ivory/85 leading-relaxed max-w-lg">
               From sculptural gold medallions to diamond-encrusted emblems, each PIQUÉ pendant
               is designed to carry meaning — your victories, your milestones, your identity — in
               precious metal and stone.
@@ -86,19 +87,20 @@ export default function PendantsPage() {
       {/* Toolbar */}
       <div className="border-b border-white/10 bg-black">
         <div className="container-luxury flex items-center justify-between h-14">
-          <p className="font-sans text-xs text-silver/40">
+          <p className="font-sans text-xs text-silver/70" role="status">
             {products.length} {products.length === 1 ? 'piece' : 'pieces'}
           </p>
 
           <div className="flex items-center gap-4">
-            <button className="flex items-center gap-2 font-sans text-[0.65rem] text-silver/40 hover:text-ivory transition-colors">
-              <SlidersHorizontal size={14} />
+            <button type="button" className="flex items-center gap-2 font-sans text-[0.65rem] text-silver/70 hover:text-ivory transition-colors">
+              <SlidersHorizontal aria-hidden="true" size={14} />
               Filter
             </button>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortOption)}
-              className="font-sans text-[0.65rem] text-silver/40 bg-transparent border-none outline-none cursor-pointer tracking-wide"
+              aria-label="Sort pendants"
+              className="font-sans text-[0.65rem] text-silver/70 bg-black border-none outline-none cursor-pointer tracking-wide"
             >
               <option value="featured">Sort: Featured</option>
               <option value="price-asc">Price: Low to High</option>
@@ -111,6 +113,7 @@ export default function PendantsPage() {
 
       {/* Products grid */}
       <div className="container-luxury py-14 md:py-20">
+        <h2 className="sr-only">All pendants</h2>
         <StaggerContainer staggerDelay={0.1} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 md:gap-y-16">
           {products.map(product => (
             <StaggerItem key={product.id}>
@@ -127,24 +130,23 @@ export default function PendantsPage() {
                     {product.labels.slice(0, 2).map(l => <Badge key={l} label={l} />)}
                   </div>
 
-                  <button className="absolute top-3 right-3 z-10 p-1.5 bg-white/10 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Heart size={13} className="text-ivory" strokeWidth={1.5} />
-                  </button>
+                  <WishlistButton productId={product.id} productName={product.name} />
 
-                  <div className="quick-view z-10">
-                    <Button variant="gold" size="sm" href={`/products/${product.slug}`}>
+                  {/* Repeats the product link below, so the keyboard and screen readers skip it */}
+                  <div className="quick-view z-10" aria-hidden="true">
+                    <Button variant="gold" size="sm" href={`/products/${product.slug}`} tabIndex={-1}>
                       Quick View
                     </Button>
                   </div>
                 </div>
 
                 <Link href={`/products/${product.slug}`} className="block group/link space-y-1">
-                  <p className="label-brand text-silver/40 text-[0.55rem] mb-0.5">{product.collection.toUpperCase()}</p>
+                  <p className="label-brand text-silver/70 text-[0.55rem] mb-0.5">{product.collection.toUpperCase()}</p>
                   <h3 className="font-serif text-lg text-ivory group-hover/link:text-gold transition-colors duration-300">
                     {product.name}
                   </h3>
                   {product.subtitle && (
-                    <p className="font-sans text-xs text-silver/40">{product.subtitle}</p>
+                    <p className="font-sans text-xs text-silver/70">{product.subtitle}</p>
                   )}
                   <p className="font-sans text-sm text-ivory pt-1">
                     {product.priceRange
@@ -161,13 +163,13 @@ export default function PendantsPage() {
       {/* Bottom navigation */}
       <div className="bg-charcoal border-t border-white/10 py-12">
         <div className="container-luxury flex items-center justify-between">
-          <Link href="/category/bracelets" className="flex items-center gap-2 font-sans text-xs text-silver/40 tracking-editorial uppercase hover:text-gold transition-colors group">
-            <ArrowLeft size={13} className="group-hover:-translate-x-1 transition-transform duration-300" />
+          <Link href="/category/bracelets" className="flex items-center gap-2 font-sans text-xs text-silver/70 tracking-editorial uppercase hover:text-gold transition-colors group">
+            <ArrowLeft aria-hidden="true" size={13} className="group-hover:-translate-x-1 transition-transform duration-300" />
             Bracelets
           </Link>
           <Link href="/collections" className="flex items-center gap-2 font-sans text-xs text-gold tracking-editorial uppercase hover:text-gold-light transition-colors group">
             All Collections
-            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
+            <ArrowRight aria-hidden="true" size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
           </Link>
         </div>
       </div>

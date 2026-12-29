@@ -18,20 +18,20 @@ const tierStyles: Record<string, {
   whisper: {
     bgClass: 'bg-whisper-light',
     headingColor: 'text-charcoal',
-    bodyColor: 'text-charcoal/50',
-    labelColor: 'text-whisper-text/60',
+    bodyColor: 'text-charcoal/75',
+    labelColor: 'text-whisper-text',
   },
   chronicle: {
     bgClass: 'bg-charcoal',
     headingColor: 'text-ivory',
-    bodyColor: 'text-silver/50',
-    labelColor: 'text-chronicle-text/60',
+    bodyColor: 'text-silver/75',
+    labelColor: 'text-chronicle-text/80',
   },
   odyssey: {
     bgClass: 'bg-[#0A0E14]',
     headingColor: 'text-ivory',
-    bodyColor: 'text-silver/50',
-    labelColor: 'text-odyssey-light/60',
+    bodyColor: 'text-silver/75',
+    labelColor: 'text-odyssey-light/80',
   },
 }
 
@@ -39,7 +39,7 @@ export default function CollectionsPage() {
   return (
     <div className="bg-black min-h-screen">
       {/* Page header */}
-      <div className="bg-charcoal pt-24 md:pt-32 pb-20 md:pb-24">
+      <div className="bg-charcoal pt-32 md:pt-40 pb-20 md:pb-24">
         <div className="container-luxury">
           <AnimatedSection>
             <p className="label-brand text-gold mb-5">The Collections</p>
@@ -47,7 +47,7 @@ export default function CollectionsPage() {
               Three worlds.<br />
               <em className="italic text-gold/80">One house of stories.</em>
             </h1>
-            <p className="font-sans text-sm text-silver/40 mt-6 max-w-lg leading-relaxed">
+            <p className="font-sans text-sm text-silver/70 mt-6 max-w-lg leading-relaxed">
               Every piece belongs to a narrative. Browse by the story that speaks to you —
               from the quiet intimacy of Whisper, through the milestones of Chronicle,
               to the monumental legacy of Odyssey.
@@ -66,7 +66,7 @@ export default function CollectionsPage() {
             <Link
               key={collection.id}
               href={`/collections/${collection.slug}`}
-              className="group block"
+              className="group block focus-inside"
             >
               <div className={`${style.bgClass} relative overflow-hidden transition-colors duration-500`}>
                 <div className="container-luxury py-20 md:py-28 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
@@ -92,7 +92,7 @@ export default function CollectionsPage() {
                       isWhisper ? 'text-whisper-text group-hover:text-charcoal' : 'text-gold group-hover:text-gold-light'
                     }`}>
                       {collection.mood.microCopy.cardCta}
-                      <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform duration-300" />
+                      <ArrowRight aria-hidden="true" size={12} className="group-hover:translate-x-1 transition-transform duration-300" />
                     </span>
                   </AnimatedSection>
 
@@ -100,7 +100,7 @@ export default function CollectionsPage() {
                   <AnimatedSection delay={0.15} className="relative aspect-[3/4] overflow-hidden">
                     <img
                       src={collection.coverImage}
-                      alt={collection.name}
+                      alt=""
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-luxury group-hover:scale-105"
                     />
                     <div className={`absolute inset-0 bg-gradient-to-t ${
@@ -128,7 +128,7 @@ export default function CollectionsPage() {
             <h2 className="font-serif text-display-sm text-ivory mb-6">
               Commission a bespoke creation.
             </h2>
-            <p className="font-sans text-silver/40 text-sm mb-8 max-w-sm mx-auto leading-relaxed">
+            <p className="font-sans text-silver/70 text-sm mb-8 max-w-sm mx-auto leading-relaxed">
               Every collection starts as a single idea. Tell us yours.
             </p>
             <Link
@@ -136,7 +136,7 @@ export default function CollectionsPage() {
               className="inline-flex items-center gap-3 font-sans text-[0.65rem] text-gold tracking-luxury uppercase border border-white/10 px-8 py-4 hover:bg-gold hover:text-black transition-all duration-300"
             >
               Start a Commission
-              <ArrowRight size={12} />
+              <ArrowRight aria-hidden="true" size={12} />
             </Link>
           </AnimatedSection>
         </div>

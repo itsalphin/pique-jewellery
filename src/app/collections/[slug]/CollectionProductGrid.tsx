@@ -2,10 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Heart } from 'lucide-react'
 import { StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
+import WishlistButton from '@/components/ui/WishlistButton'
 import { formatPrice } from '@/lib/data'
 import type { Product, Collection, ProductCategory } from '@/lib/types'
 
@@ -36,7 +36,7 @@ export default function CollectionProductGrid({ products, collection }: Props) {
   const isWhisper = collection.tier === 'whisper'
   const cardBg = isWhisper ? 'bg-white' : 'bg-charcoal'
   const headingColor = isWhisper ? 'text-charcoal' : 'text-ivory'
-  const bodyColor = isWhisper ? 'text-charcoal/50' : 'text-silver/40'
+  const bodyColor = isWhisper ? 'text-charcoal/75' : 'text-silver/70'
   const pageBg = isWhisper ? 'bg-whisper-light' : 'bg-black'
   const borderColor = isWhisper ? 'border-whisper-muted/20' : 'border-white/10'
 
@@ -53,7 +53,7 @@ export default function CollectionProductGrid({ products, collection }: Props) {
       <div className={`border-b ${borderColor} ${pageBg}`}>
         <div className="container-luxury flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-4">
           {/* Category filter pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div role="group" aria-label="Show" className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => {
               const isActive = activeCategory === cat
               const label = cat === 'all' ? 'All Pieces' : categoryLabels[cat] ?? cat
@@ -61,15 +61,17 @@ export default function CollectionProductGrid({ products, collection }: Props) {
               return (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => setActiveCategory(cat)}
+                  aria-pressed={isActive}
                   className={`flex-shrink-0 font-sans text-[0.6rem] tracking-luxury uppercase px-4 py-2 border transition-colors duration-300 ${
                     isActive
                       ? isWhisper
                         ? 'bg-charcoal text-ivory border-charcoal'
                         : 'bg-ivory text-black border-ivory'
                       : isWhisper
-                        ? 'bg-transparent text-charcoal/40 border-charcoal/15 hover:border-charcoal/40 hover:text-charcoal'
-                        : 'bg-transparent text-silver/40 border-white/10 hover:border-white/30 hover:text-ivory'
+                        ? 'bg-transparent text-charcoal/75 border-charcoal/15 hover:border-charcoal/40 hover:text-charcoal'
+                        : 'bg-transparent text-silver/70 border-white/10 hover:border-white/30 hover:text-ivory'
                   }`}
                 >
                   {label}
@@ -78,7 +80,7 @@ export default function CollectionProductGrid({ products, collection }: Props) {
             })}
           </div>
 
-          <p className={`font-sans text-xs ${bodyColor}`}>
+          <p role="status" className={`font-sans text-xs ${bodyColor}`}>
             {filteredProducts.length} {filteredProducts.length === 1 ? 'piece' : 'pieces'}
           </p>
         </div>
@@ -86,6 +88,7 @@ export default function CollectionProductGrid({ products, collection }: Props) {
 
       {/* Products grid */}
       <div className="container-luxury py-14 md:py-20">
+        <h2 className="sr-only">Pieces in this collection</h2>
         {filteredProducts.length > 0 ? (
           <StaggerContainer staggerDelay={0.1} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 md:gap-y-16">
             {filteredProducts.map(product => (
@@ -106,16 +109,12 @@ export default function CollectionProductGrid({ products, collection }: Props) {
                     </div>
 
                     {/* Wishlist */}
-                    <button
-                      className="absolute top-3 right-3 z-10 p-1.5 bg-white/10 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
-                      aria-label={`Add ${product.name} to wishlist`}
-                    >
-                      <Heart size={13} className="text-ivory" strokeWidth={1.5} />
-                    </button>
+                    <WishlistButton productId={product.id} productName={product.name} />
 
                     {/* Discover CTA */}
-                    <div className="quick-view z-10">
-                      <Button variant="gold" size="sm" href={`/products/${product.slug}`}>
+                    {/* Repeats the product link below, so the keyboard and screen readers skip it */}
+                    <div className="quick-view z-10" aria-hidden="true">
+                      <Button variant="gold" size="sm" href={`/products/${product.slug}`} tabIndex={-1}>
                         Discover the Story
                       </Button>
                     </div>
@@ -125,19 +124,20 @@ export default function CollectionProductGrid({ products, collection }: Props) {
                   <Link href={`/products/${product.slug}`} className="block group/link space-y-1">
                     {/* Variant swatches */}
                     {product.variants.length > 1 && (
-                      <div className="flex items-center gap-1.5 mb-2">
+                      // The dots are only colors, so the metals are also given as text
+                      <div className="flex items-center gap-1.5 mb-2" role="img" aria-label={`Available in ${product.variants.map(v => v.name).join(', ')}`}>
                         {product.variants.map(v => (
                           <div
                             key={v.id}
                             title={v.name}
-                            className="w-3 h-3 rounded-full border border-black/10 cursor-pointer hover:scale-125 transition-transform duration-200"
+                            className={`w-3 h-3 rounded-full border ${isWhisper ? 'border-black/40' : 'border-white/40'}`}
                             style={{ background: metalColors[v.metalType] ?? '#C9A84C' }}
                           />
                         ))}
                       </div>
                     )}
 
-                    <h3 className={`font-serif text-lg ${headingColor} group-hover/link:text-gold transition-colors duration-300`}>
+                    <h3 className={`font-serif text-lg ${headingColor} ${isWhisper ? 'group-hover/link:text-gold-deep' : 'group-hover/link:text-gold'} transition-colors duration-300`}>
                       {product.name}
                     </h3>
 
@@ -163,7 +163,7 @@ export default function CollectionProductGrid({ products, collection }: Props) {
             <p className={`font-serif text-2xl ${bodyColor} mb-4`}>
               {collection.mood.microCopy.emptyState}
             </p>
-            <Button variant="outline" href="/membership">Notify Me</Button>
+            <Button variant={isWhisper ? 'outlineDark' : 'outline'} href="/membership">Notify Me</Button>
           </div>
         )}
       </div>
