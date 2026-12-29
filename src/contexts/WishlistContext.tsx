@@ -17,6 +17,7 @@ const STORAGE_KEY = 'pique_wishlist'
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<string[]>([])
+  const [loaded, setLoaded] = useState(false)
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -28,12 +29,13 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore parse errors
     }
+    setLoaded(true)
   }, [])
 
-  // Persist to localStorage on change
+  // Persist to localStorage on change, but not before the saved list has been read
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
-  }, [items])
+    if (loaded) localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+  }, [items, loaded])
 
   const addItem = useCallback((productId: string) => {
     setItems((prev) => (prev.includes(productId) ? prev : [...prev, productId]))

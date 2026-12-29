@@ -129,7 +129,7 @@ export const collections: Collection[] = [
         gradient: 'linear-gradient(135deg, #FAF8F3 0%, #E8DFC8 40%, #C9B98A 100%)',
         overlayFrom: 'rgba(250,248,243,0.95)',
         overlayTo: 'rgba(232,223,200,0.6)',
-        textAccent: '#9A8B6C',
+        textAccent: '#6F6147',
       },
       editorialVoice: 'intimate, hushed, tender',
       microCopy: {

@@ -59,20 +59,21 @@ function ProductCard({ product }: { product: Product }) {
           {product.labels.slice(0, 2).map(l => <Badge key={l} label={l} />)}
         </div>
 
-        <div className="quick-view z-10">
-          <Button variant="gold" size="sm" href={`/products/${product.slug}`}>
+        {/* Repeats the product link below, so the keyboard and screen readers skip it */}
+        <div className="quick-view z-10" aria-hidden="true">
+          <Button variant="gold" size="sm" href={`/products/${product.slug}`} tabIndex={-1}>
             Quick View
           </Button>
         </div>
       </div>
 
       <Link href={`/products/${product.slug}`} className="block group/link space-y-1">
-        <p className="label-brand text-silver/40 text-[0.55rem] mb-0.5">{product.collection.toUpperCase()}</p>
+        <p className="label-brand text-silver/70 text-[0.55rem] mb-0.5">{product.collection.toUpperCase()}</p>
         <h3 className="font-serif text-lg text-ivory group-hover/link:text-gold transition-colors duration-300">
           {product.name}
         </h3>
         {product.subtitle && (
-          <p className="font-sans text-xs text-silver/40">{product.subtitle}</p>
+          <p className="font-sans text-xs text-silver/70">{product.subtitle}</p>
         )}
         <p className="font-sans text-sm text-ivory pt-1">
           {formatPrice(product.price)}
@@ -100,12 +101,12 @@ export default function GiftsPage() {
               The Art of<br />
               <em className="italic text-gold/80">Gifting</em>
             </h1>
-            <p className="font-sans text-sm text-silver/40 leading-relaxed max-w-lg mx-auto mb-10">
+            <p className="font-sans text-sm text-silver/70 leading-relaxed max-w-lg mx-auto mb-10">
               Whether marking a championship, celebrating a milestone, or simply showing someone
               they matter — a piece of PIQUÉ is a gift that carries weight, meaning, and
               permanence.
             </p>
-            <div className="flex items-center justify-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-4">
               <Button variant="gold" size="lg" href="#tiers">
                 Browse by Price
               </Button>
@@ -130,7 +131,7 @@ export default function GiftsPage() {
             >
               <div className="container-luxury">
                 <AnimatedSection className="mb-14">
-                  <p className="label-brand text-gold/60 text-[0.6rem] mb-3">{tier.range}</p>
+                  <p className="label-brand text-gold/80 text-[0.6rem] mb-3">{tier.range}</p>
                   <h2 className="font-serif text-display-md text-ivory leading-tight">
                     {tier.label}
                   </h2>
@@ -164,9 +165,9 @@ export default function GiftsPage() {
             {giftFeatures.map(feature => (
               <StaggerItem key={feature.title}>
                 <div className="bg-charcoal border border-white/10 p-8 h-full">
-                  <feature.icon size={24} className="text-gold mb-6" strokeWidth={1.5} />
+                  <feature.icon aria-hidden="true" size={24} className="text-gold mb-6" strokeWidth={1.5} />
                   <h3 className="font-serif text-lg text-ivory mb-3">{feature.title}</h3>
-                  <p className="font-sans text-xs text-silver/40 leading-relaxed">
+                  <p className="font-sans text-xs text-silver/70 leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
@@ -184,21 +185,21 @@ export default function GiftsPage() {
             <h2 className="font-serif text-display-md text-ivory leading-tight mb-6">
               PIQUÉ Gift Cards
             </h2>
-            <p className="font-sans text-sm text-silver/40 leading-relaxed mb-10">
+            <p className="font-sans text-sm text-silver/70 leading-relaxed mb-10">
               When you want to give the gift of choice, our digital gift cards are delivered
               instantly via email in denominations from $500 to $10,000. Beautifully designed,
               never expire, and redeemable across our entire collection.
             </p>
-            <div className="flex items-center justify-center gap-4 flex-wrap">
+            <ul aria-label="Gift card amounts" className="flex items-center justify-center gap-4 flex-wrap">
               {['$500', '$1,000', '$2,500', '$5,000', '$10,000'].map(amount => (
-                <span
+                <li
                   key={amount}
-                  className="font-sans text-[0.65rem] text-ivory/60 tracking-luxury uppercase px-4 py-2 border border-white/10 hover:border-gold hover:text-gold transition-colors duration-300 cursor-pointer"
+                  className="font-sans text-[0.65rem] text-ivory/70 tracking-luxury uppercase px-4 py-2 border border-white/10"
                 >
                   {amount}
-                </span>
+                </li>
               ))}
-            </div>
+            </ul>
             <div className="mt-10">
               <Button variant="gold" size="lg" href="/gifts/cards">
                 Purchase Gift Card
@@ -211,13 +212,13 @@ export default function GiftsPage() {
       {/* Bottom navigation */}
       <div className="bg-black border-t border-white/10 py-12">
         <div className="container-luxury flex items-center justify-between">
-          <Link href="/collections" className="flex items-center gap-2 font-sans text-xs text-silver/40 tracking-editorial uppercase hover:text-gold transition-colors group">
+          <Link href="/collections" className="flex items-center gap-2 font-sans text-xs text-silver/70 tracking-editorial uppercase hover:text-gold transition-colors group">
             Explore Collections
-            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
+            <ArrowRight aria-hidden="true" size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
           </Link>
           <Link href="/custom" className="flex items-center gap-2 font-sans text-xs text-gold tracking-editorial uppercase hover:text-gold-light transition-colors group">
             Custom Order
-            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
+            <ArrowRight aria-hidden="true" size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
           </Link>
         </div>
       </div>

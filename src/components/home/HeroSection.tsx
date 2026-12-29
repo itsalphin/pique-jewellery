@@ -1,7 +1,8 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import Link from 'next/link'
+import { Pause, Play } from 'lucide-react'
 import Button from '@/components/ui/Button'
 
 const fadeUp = (delay = 0) => ({
@@ -21,13 +22,40 @@ const lineDraw = {
 }
 
 export default function HeroSection() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(true)
+
+  // People who chose "reduce motion" on their device start with the video paused
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const video = videoRef.current
+      if (video) {
+        video.pause()
+        video.currentTime = 4 // the film opens on black, so show a frame with the bracelet in it
+      }
+      setPlaying(false)
+    }
+  }, [])
+
+  const toggleVideo = () => {
+    const video = videoRef.current
+    if (!video) return
+    if (playing) {
+      video.pause()
+    } else {
+      void video.play()
+    }
+    setPlaying(!playing)
+  }
+
   return (
-    <section className="relative w-full h-screen min-h-[700px] overflow-hidden bg-black flex flex-col justify-end">
+    <section className="relative w-full min-h-[max(100vh,700px)] overflow-hidden bg-black flex flex-col justify-end">
 
       {/* Background atmosphere */}
       <div className="absolute inset-0">
         {/* Hero background video — seamless fade-to-black loop */}
         <video
+          ref={videoRef}
           autoPlay
           muted
           loop
@@ -39,6 +67,8 @@ export default function HeroSection() {
         </video>
         {/* Gradient base */}
         <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/50 to-black/60" />
+        {/* Extra shade behind the words, so they stay readable when bright gold passes under them */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/45 to-black/30 md:from-black/45 md:via-black/30 md:to-transparent" />
         {/* Gold atmospheric glow */}
         <div className="absolute top-[20%] right-[15%] w-[40vw] h-[40vw] max-w-[600px] max-h-[600px] rounded-full bg-gold/5 blur-[120px] pointer-events-none" />
         <div className="absolute bottom-[25%] left-[10%] w-[25vw] h-[25vw] max-w-[350px] max-h-[350px] rounded-full bg-gold/3 blur-[80px] pointer-events-none" />
@@ -49,6 +79,16 @@ export default function HeroSection() {
           }}
         />
       </div>
+
+      {/* Anything that moves for more than 5 seconds needs a way to stop it */}
+      <button
+        type="button"
+        onClick={toggleVideo}
+        aria-label={playing ? 'Pause background video' : 'Play background video'}
+        className="absolute z-20 top-32 md:top-44 right-[clamp(1.5rem,5vw,6rem)] w-9 h-9 flex items-center justify-center bg-black/60 border border-white/40 text-ivory hover:border-gold hover:text-gold transition-colors duration-300"
+      >
+        {playing ? <Pause aria-hidden="true" size={14} strokeWidth={1.5} /> : <Play aria-hidden="true" size={14} strokeWidth={1.5} />}
+      </button>
 
       {/* Vertical gold line — left accent */}
       <motion.div
@@ -62,12 +102,12 @@ export default function HeroSection() {
       <motion.div
         initial="hidden"
         animate="visible"
-        className="relative z-10 container-luxury pb-20 md:pb-28"
+        className="relative z-10 container-luxury pt-44 md:pt-56 pb-20 md:pb-28"
       >
         {/* Eyebrow */}
         <motion.p
           variants={fadeUp(0.05)}
-          className="label-brand text-gold mb-6"
+          className="label-brand text-gold-light mb-6"
         >
           Three Collections — Whisper · Chronicle · Odyssey
         </motion.p>
@@ -90,7 +130,7 @@ export default function HeroSection() {
         {/* Subline */}
         <motion.p
           variants={fadeUp(0.2)}
-          className="font-sans text-ivory/50 text-base md:text-lg max-w-sm leading-relaxed mb-12"
+          className="font-sans text-ivory text-base md:text-lg max-w-sm leading-relaxed mb-12"
         >
           Luxury pickleball jewelry crafted around the moments
           that matter — intimate, milestone, and monumental.
@@ -110,17 +150,17 @@ export default function HeroSection() {
         </motion.div>
       </motion.div>
 
-      {/* Scroll indicator */}
+      {/* Scroll indicator. Hidden on wide screens, where it was printed on top of the numbers below. */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.4, duration: 0.4 }}
-        className="absolute bottom-8 right-[clamp(1.5rem,5vw,6rem)] flex flex-col items-center gap-2 pointer-events-none"
+        className="absolute bottom-8 right-[clamp(1.5rem,5vw,6rem)] flex lg:hidden flex-col items-center gap-2 pointer-events-none"
       >
-        <span className="label-brand text-gold/40 rotate-90 origin-center tracking-[0.4em] text-[0.5rem]">Scroll</span>
+        <span aria-hidden="true" className="label-brand text-gold/80 rotate-90 origin-center tracking-[0.4em] text-[0.5rem]">Scroll</span>
         <motion.div
           animate={{ scaleY: [1, 0.5, 1] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          transition={{ duration: 2, repeat: 1, ease: 'easeInOut' }}
           className="w-px h-12 bg-gradient-to-b from-gold/50 to-transparent"
         />
       </motion.div>
@@ -139,7 +179,7 @@ export default function HeroSection() {
         ].map(({ num, label }) => (
           <div key={label} className="text-right">
             <p className="font-serif text-2xl text-ivory">{num}</p>
-            <p className="label-brand text-ivory/30 text-[0.55rem]">{label}</p>
+            <p className="label-brand text-ivory/80 text-[0.55rem]">{label}</p>
           </div>
         ))}
       </motion.div>

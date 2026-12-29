@@ -50,7 +50,7 @@ export default function GiftSection() {
                 The perfect trophy<br />
                 <em className="italic text-gold">for someone worthy.</em>
               </h2>
-              <p className="font-sans text-ivory/40 text-base leading-relaxed mb-12 max-w-md">
+              <p className="font-sans text-ivory/60 text-base leading-relaxed mb-12 max-w-md">
                 From birthday milestones to championship celebrations, every PIQUÉ piece
                 arrives gift-ready — no extra step required.
               </p>
@@ -65,7 +65,7 @@ export default function GiftSection() {
                     className="flex items-center justify-between py-5 border-b border-white/10 group"
                   >
                     <div>
-                      <p className="label-brand text-gold/60 text-[0.55rem] mb-1">{tier.range}</p>
+                      <p className="label-brand text-gold/80 text-[0.55rem] mb-1">{tier.range}</p>
                       <p className="font-serif text-lg text-ivory group-hover:text-gold transition-colors duration-300">
                         {tier.label}
                       </p>
@@ -73,7 +73,8 @@ export default function GiftSection() {
                     <motion.div
                       whileHover={{ x: 4 }}
                       transition={{ duration: 0.3, ease: [0.25, 0, 0, 1] }}
-                      className="text-ivory/20 group-hover:text-gold transition-colors duration-300"
+                      aria-hidden="true"
+                      className="text-ivory/55 group-hover:text-gold transition-colors duration-300"
                     >
                       →
                     </motion.div>
@@ -99,9 +100,9 @@ export default function GiftSection() {
                   alt="Luxury jewelry packaging"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4">
-                  <p className="label-brand text-gold/60 text-[0.55rem]">Signature Gift Packaging</p>
+                  <p className="label-brand text-gold text-[0.55rem]">Signature Gift Packaging</p>
                 </div>
               </div>
             </AnimatedSection>
@@ -110,9 +111,9 @@ export default function GiftSection() {
               {giftFeatures.map(({ icon: Icon, title, description }) => (
                 <StaggerItem key={title}>
                   <div className="group p-5 border border-white/5 hover:border-gold/30 transition-colors duration-500">
-                    <Icon size={18} className="text-gold mb-3" strokeWidth={1.5} />
-                    <p className="font-serif text-base text-ivory mb-1.5">{title}</p>
-                    <p className="font-sans text-xs text-ivory/40 leading-relaxed">{description}</p>
+                    <Icon aria-hidden="true" size={18} className="text-gold mb-3" strokeWidth={1.5} />
+                    <h3 className="font-serif text-base text-ivory mb-1.5">{title}</h3>
+                    <p className="font-sans text-xs text-ivory/60 leading-relaxed">{description}</p>
                   </div>
                 </StaggerItem>
               ))}

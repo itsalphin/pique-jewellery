@@ -1,16 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import {
   getCollectionBySlug,
   getProductsByCollection,
-  formatPrice,
   collections,
 } from '@/lib/data'
-import Badge from '@/components/ui/Badge'
-import Button from '@/components/ui/Button'
-import AnimatedSection, { StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection'
+import AnimatedSection from '@/components/ui/AnimatedSection'
 import CollectionProductGrid from './CollectionProductGrid'
 
 interface Props {
@@ -49,10 +46,10 @@ export default async function CollectionPage({ params }: Props) {
     : 'bg-charcoal'
 
   const headingColor = isWhisper ? 'text-charcoal' : 'text-ivory'
-  const bodyColor = isWhisper ? 'text-charcoal/50' : 'text-silver/40'
-  const taglineColor = isWhisper ? 'text-whisper-text' : `text-[${collection.mood.palette.textAccent}]`
-  const labelColor = isWhisper ? 'text-whisper-text/60' : 'text-gold'
-  const cardBg = isWhisper ? 'bg-white' : 'bg-charcoal'
+  const bodyColor = isWhisper ? 'text-charcoal/75' : 'text-silver/70'
+  // The Whisper banner gets darker towards the right, so its small text needs a dark color
+  const accentColor = isWhisper ? '#4F4430' : collection.mood.palette.textAccent
+  const linkHover = isWhisper ? 'hover:text-gold-deep' : 'hover:text-gold'
 
   return (
     <div className={`${isWhisper ? 'bg-whisper-light' : 'bg-black'} min-h-screen`}>
@@ -83,20 +80,20 @@ export default async function CollectionPage({ params }: Props) {
           <AnimatedSection className="flex items-center gap-2 mb-8">
             <Link
               href="/collections"
-              className={`flex items-center gap-1.5 font-sans text-[0.6rem] ${bodyColor} tracking-wide hover:text-gold transition-colors duration-300`}
+              className={`flex items-center gap-1.5 font-sans text-[0.6rem] ${bodyColor} tracking-wide ${linkHover} transition-colors duration-300`}
             >
-              <ArrowLeft size={10} />
+              <ArrowLeft aria-hidden="true" size={10} />
               Collections
             </Link>
-            <span className={isWhisper ? 'text-charcoal/20' : 'text-ivory/20'}>/</span>
-            <span className={`label-brand text-[0.6rem]`} style={{ color: collection.mood.palette.textAccent }}>
+            <span className={isWhisper ? 'text-charcoal/50' : 'text-ivory/55'} aria-hidden="true">/</span>
+            <span className="label-brand text-[0.6rem]" style={{ color: accentColor }}>
               {collection.name}
             </span>
           </AnimatedSection>
 
           <AnimatedSection delay={0.1}>
             {/* Tier label */}
-            <p className={`label-brand text-[0.5rem] mb-4`} style={{ color: collection.mood.palette.textAccent }}>
+            <p className="label-brand text-[0.5rem] mb-4" style={{ color: accentColor }}>
               {collection.mood.microCopy.browseLabel}
             </p>
 
@@ -106,7 +103,7 @@ export default async function CollectionPage({ params }: Props) {
             </h1>
 
             {/* Narrative tagline */}
-            <p className={`font-serif text-xl md:text-2xl italic mb-6 max-w-md`} style={{ color: `${collection.mood.palette.textAccent}99` }}>
+            <p className="font-serif text-xl md:text-2xl italic mb-6 max-w-md" style={{ color: accentColor }}>
               &ldquo;{collection.tagline}&rdquo;
             </p>
 
@@ -127,13 +124,13 @@ export default async function CollectionPage({ params }: Props) {
       {/* Collection navigation */}
       <div className={`${isWhisper ? 'bg-whisper border-t border-whisper-muted/20' : 'bg-charcoal border-t border-white/10'} py-12`}>
         <div className="container-luxury flex items-center justify-between">
-          <Link href="/collections" className={`flex items-center gap-2 font-sans text-xs ${bodyColor} tracking-editorial uppercase hover:text-gold transition-colors group`}>
-            <ArrowLeft size={13} className="group-hover:-translate-x-1 transition-transform duration-300" />
+          <Link href="/collections" className={`flex items-center gap-2 font-sans text-xs ${bodyColor} tracking-editorial uppercase ${linkHover} transition-colors group`}>
+            <ArrowLeft aria-hidden="true" size={13} className="group-hover:-translate-x-1 transition-transform duration-300" />
             All Collections
           </Link>
-          <Link href="/custom" className="flex items-center gap-2 font-sans text-xs text-gold tracking-editorial uppercase hover:text-gold-light transition-colors group">
+          <Link href="/custom" className={`flex items-center gap-2 font-sans text-xs tracking-editorial uppercase transition-colors group ${isWhisper ? 'text-gold-deep hover:text-black' : 'text-gold hover:text-gold-light'}`}>
             Custom Order
-            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
+            <ArrowRight aria-hidden="true" size={13} className="group-hover:translate-x-1 transition-transform duration-300" />
           </Link>
         </div>
       </div>

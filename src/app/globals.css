@@ -314,7 +314,7 @@ body {
   width: 100%;
   background: transparent;
   border: none;
-  border-bottom: 1px solid rgba(10,10,10,0.2);
+  border-bottom: 1px solid rgba(10,10,10,0.5);
   padding: 0.75rem 0;
   font-family: var(--font-sans);
   font-size: 0.875rem;
@@ -323,7 +323,7 @@ body {
   transition: border-color 0.3s var(--ease-luxury);
 }
 .input-luxury::placeholder {
-  color: rgba(10,10,10,0.35);
+  color: rgba(10,10,10,0.65);
   letter-spacing: 0.05em;
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -332,10 +332,10 @@ body {
   border-bottom-color: var(--color-gold);
 }
 .input-luxury-dark {
-  border-bottom-color: rgba(255,255,255,0.2);
+  border-bottom-color: rgba(255,255,255,0.4);
   color: var(--color-ivory);
 }
-.input-luxury-dark::placeholder { color: rgba(255,255,255,0.35); }
+.input-luxury-dark::placeholder { color: rgba(255,255,255,0.6); }
 .input-luxury-dark:focus { border-bottom-color: var(--color-gold); }
 
 /* ─── Accessibility ──────────────────────────────────────── */
@@ -350,8 +350,43 @@ body {
   white-space: nowrap;
   border-width: 0;
 }
+/* Keyboard focus: a gold line with black on both sides, so it shows on dark and on light sections */
 :focus-visible {
   outline: 2px solid var(--color-gold);
-  outline-offset: 3px;
-  border-radius: 1px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-black), 0 0 0 6px var(--color-black);
+}
+/* A link as wide as the screen has no room for a line around it, so the line goes inside */
+.focus-inside { position: relative; }
+.focus-inside:focus-visible { outline: none; box-shadow: none; }
+.focus-inside:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: 20;
+  border: 2px solid var(--color-gold);
+  box-shadow: 0 0 0 2px var(--color-black), inset 0 0 0 2px var(--color-black);
+  pointer-events: none;
+}
+/* The skip link moves focus to the whole page content. That needs no line around it. */
+main:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+/* While the cookie box is open, keep the focused link above it */
+html:has([data-cookie-box]) {
+  scroll-padding-bottom: 24rem;
+}
+@media (min-width: 640px) {
+  html:has([data-cookie-box]) { scroll-padding-bottom: 17rem; }
+}
+/* People who chose "reduce motion" on their device get no moving parts */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -40,19 +40,19 @@ export default function Footer() {
     <footer className="bg-black text-ivory">
       {/* Main footer content */}
       <div className="container-luxury pt-20 pb-12">
-        <div className="grid grid-cols-12 gap-10 md:gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 gap-y-10 md:gap-8">
 
           {/* Brand column */}
-          <div className="col-span-12 md:col-span-3">
+          <div className="col-span-2 md:col-span-3">
             <Link href="/" className="font-serif text-2xl tracking-brand text-ivory block mb-4">
               PIQUÉ
             </Link>
-            <p className="font-sans text-sm text-silver/40 leading-relaxed mb-6 max-w-xs">
+            <p className="font-sans text-sm text-silver/70 leading-relaxed mb-6 max-w-xs">
               Luxury pickleball jewelry. Crafted for collectors, athletes, and those who play for legacy.
             </p>
 
             {/* Tagline */}
-            <p className="font-serif text-base italic text-gold/70 mb-8">
+            <p className="font-serif text-base italic text-gold/80 mb-8">
               &ldquo;Timeless luxury for the modern game.&rdquo;
             </p>
 
@@ -60,21 +60,21 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <a
                 href="#"
-                className="w-9 h-9 border border-white/10 flex items-center justify-center text-silver/40 hover:border-gold hover:text-gold transition-colors duration-300"
+                className="w-9 h-9 border border-white/10 flex items-center justify-center text-silver/70 hover:border-gold hover:text-gold transition-colors duration-300"
                 aria-label="Instagram"
               >
-                <Instagram size={14} strokeWidth={1.5} />
+                <Instagram aria-hidden="true" size={14} strokeWidth={1.5} />
               </a>
               <a
                 href="#"
-                className="w-9 h-9 border border-white/10 flex items-center justify-center text-silver/40 hover:border-gold hover:text-gold transition-colors duration-300"
+                className="w-9 h-9 border border-white/10 flex items-center justify-center text-silver/70 hover:border-gold hover:text-gold transition-colors duration-300"
                 aria-label="YouTube"
               >
-                <Youtube size={14} strokeWidth={1.5} />
+                <Youtube aria-hidden="true" size={14} strokeWidth={1.5} />
               </a>
               <a
                 href="#"
-                className="w-9 h-9 border border-white/10 flex items-center justify-center text-silver/40 hover:border-gold hover:text-gold transition-colors duration-300"
+                className="w-9 h-9 border border-white/10 flex items-center justify-center text-silver/70 hover:border-gold hover:text-gold transition-colors duration-300"
                 aria-label="TikTok"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -86,14 +86,14 @@ export default function Footer() {
 
           {/* Links columns */}
           {Object.entries(footerLinks).map(([heading, links]) => (
-            <div key={heading} className="col-span-6 md:col-span-2">
-              <p className="label-brand text-ivory/25 mb-5">{heading}</p>
+            <div key={heading} className="md:col-span-2">
+              <h2 className="label-brand text-ivory/55 mb-5">{heading}</h2>
               <ul className="space-y-2.5">
                 {links.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="font-sans text-xs text-silver/50 hover:text-gold transition-colors duration-300 leading-relaxed"
+                      className="font-sans text-xs text-silver/75 hover:text-gold transition-colors duration-300 leading-relaxed"
                     >
                       {link.label}
                     </Link>
@@ -104,27 +104,28 @@ export default function Footer() {
           ))}
 
           {/* Newsletter column */}
-          <div className="col-span-12 md:col-span-3">
-            <p className="label-brand text-ivory/25 mb-5">Drop Alerts</p>
-            <p className="font-sans text-xs text-silver/50 leading-relaxed mb-4">
+          <div className="col-span-2 md:col-span-3">
+            <h2 className="label-brand text-ivory/55 mb-5">Drop Alerts</h2>
+            <p className="font-sans text-xs text-silver/75 leading-relaxed mb-4">
               Be first to know about limited drops and exclusive releases.
             </p>
             <form
-              className="flex border border-white/10 focus-within:border-gold/40 transition-colors duration-300"
+              className="flex border border-white/40 focus-within:border-gold transition-colors duration-300"
               onSubmit={e => e.preventDefault()}
             >
               <input
                 type="email"
+                autoComplete="email"
                 placeholder="Email"
                 aria-label="Email for drop alerts"
-                className="flex-1 bg-transparent px-3 py-2.5 font-sans text-xs text-ivory placeholder:text-ivory/30 outline-none"
+                className="flex-1 min-w-0 bg-transparent px-3 py-2.5 font-sans text-xs text-ivory placeholder:text-ivory/55 outline-none"
               />
               <button
                 type="submit"
-                className="px-3 text-silver/40 hover:text-gold transition-colors duration-300"
+                className="px-3 text-silver/70 hover:text-gold transition-colors duration-300"
                 aria-label="Subscribe"
               >
-                <ArrowRight size={14} />
+                <ArrowRight aria-hidden="true" size={14} />
               </button>
             </form>
 
@@ -135,7 +136,7 @@ export default function Footer() {
                   <span className="w-3 h-3 rounded-full border border-gold/30 flex items-center justify-center">
                     <span className="w-1 h-1 rounded-full bg-gold" />
                   </span>
-                  <span className="font-sans text-[0.6rem] text-silver/30 tracking-wide">{b}</span>
+                  <span className="font-sans text-[0.6rem] text-silver/65 tracking-wide">{b}</span>
                 </div>
               ))}
             </div>
@@ -146,16 +147,16 @@ export default function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-white/5">
         <div className="container-luxury py-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="font-sans text-[0.6rem] text-silver/25 tracking-wide">
+          <p className="font-sans text-[0.6rem] text-silver/65 tracking-wide">
             © {new Date().getFullYear()} PIQUÉ. All rights reserved. Luxury pickleball jewelry.
           </p>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             {['Privacy', 'Terms', 'Cookies', 'Accessibility'].map(link => (
               <Link
                 key={link}
                 href={`/legal/${link.toLowerCase()}`}
-                className="font-sans text-[0.6rem] text-silver/25 hover:text-gold transition-colors duration-300 tracking-wide"
+                className="font-sans text-[0.6rem] text-silver/65 hover:text-gold transition-colors duration-300 tracking-wide"
               >
                 {link}
               </Link>
@@ -163,16 +164,23 @@ export default function Footer() {
           </div>
 
           {/* Payment icons */}
-          <div className="flex items-center gap-2">
-            {['Visa', 'MC', 'Amex', 'PayPal', '⌘Pay'].map(p => (
-              <span
-                key={p}
-                className="px-2 py-1 border border-white/8 font-sans text-[0.5rem] text-silver/25"
+          <ul aria-label="Ways to pay" className="flex items-center gap-2">
+            {[
+              { short: 'Visa', name: 'Visa' },
+              { short: 'MC', name: 'Mastercard' },
+              { short: 'Amex', name: 'American Express' },
+              { short: 'PayPal', name: 'PayPal' },
+              { short: '⌘Pay', name: 'Apple Pay' },
+            ].map(({ short, name }) => (
+              <li
+                key={name}
+                className="px-2 py-1 border border-white/10 font-sans text-[0.5rem] text-silver/65"
               >
-                {p}
-              </span>
+                <span aria-hidden="true">{short}</span>
+                <span className="sr-only">{name}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </footer>

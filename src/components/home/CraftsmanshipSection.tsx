@@ -35,7 +35,8 @@ const steps = [
 
 export default function CraftsmanshipSection() {
   return (
-    <section className="bg-black py-24 md:py-36">
+    // The cards slide in from the side. Clipping stops them making the page wider than the screen.
+    <section className="bg-black py-24 md:py-36 overflow-x-clip">
       <div className="container-luxury grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
 
         {/* Left — visual side */}
@@ -58,8 +59,8 @@ export default function CraftsmanshipSection() {
             viewport={{ once: true }}
             className="absolute -right-6 -bottom-6 bg-gold p-6 md:p-8 w-48 md:w-56"
           >
-            <p className="font-serif text-3xl text-ivory mb-1">40×</p>
-            <p className="label-brand text-ivory/60 text-[0.55rem]">Magnification used during hand-finishing</p>
+            <p className="font-serif text-3xl text-black mb-1">40×</p>
+            <p className="label-brand text-black/80 text-[0.55rem]">Magnification used during hand-finishing</p>
           </motion.div>
 
           {/* Small accent card */}
@@ -71,7 +72,7 @@ export default function CraftsmanshipSection() {
             className="absolute -left-4 top-12 bg-black/80 backdrop-blur-sm border border-gold/20 p-4 w-36"
           >
             <p className="font-serif text-2xl text-ivory mb-0.5">18k</p>
-            <p className="label-brand text-ivory/40 text-[0.5rem]">Minimum Gold Standard</p>
+            <p className="label-brand text-ivory/60 text-[0.5rem]">Minimum Gold Standard</p>
           </motion.div>
         </AnimatedSection>
 
@@ -83,7 +84,7 @@ export default function CraftsmanshipSection() {
               Built to outlast<br />
               <em className="italic">the&nbsp;sport itself.</em>
             </h2>
-            <p className="font-sans text-ivory/50 text-base leading-relaxed mb-12 max-w-md">
+            <p className="font-sans text-ivory/65 text-base leading-relaxed mb-12 max-w-md">
               Each PIQUÉ piece is produced in strict limited quantities by a single master craftsman.
               No shortcuts. No compromise. Jewelry worthy of the achievements it commemorates.
             </p>
@@ -93,12 +94,12 @@ export default function CraftsmanshipSection() {
             {steps.map((step) => (
               <StaggerItem key={step.number}>
                 <div className="flex gap-6 items-start group">
-                  <span className="font-serif text-4xl text-gold/15 group-hover:text-gold/40 transition-colors duration-500 leading-none mt-1 flex-shrink-0 w-10">
+                  <span className="font-serif text-4xl text-gold/60 group-hover:text-gold/80 transition-colors duration-500 leading-none mt-1 flex-shrink-0 w-10">
                     {step.number}
                   </span>
                   <div>
                     <h3 className="font-serif text-xl text-ivory mb-2">{step.title}</h3>
-                    <p className="font-sans text-sm text-ivory/40 leading-relaxed">{step.description}</p>
+                    <p className="font-sans text-sm text-ivory/60 leading-relaxed">{step.description}</p>
                   </div>
                 </div>
                 <div className="h-px bg-white/5 mt-8" />

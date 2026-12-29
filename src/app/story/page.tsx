@@ -46,13 +46,13 @@ export default function StoryPage() {
 
             <AnimatedSection direction="right" delay={0.15}>
               <div className="space-y-5">
-                <p className="font-sans text-base text-ivory/70 leading-relaxed">
+                <p className="font-sans text-base text-ivory/80 leading-relaxed">
                   PIQUÉ was founded on a contradiction: one of the most vibrant sports cultures in modern America had no luxury jewelry house to call its own. Players were wearing fan merchandise. Champions had no collectible to mark their wins.
                 </p>
-                <p className="font-sans text-base text-ivory/70 leading-relaxed">
+                <p className="font-sans text-base text-ivory/80 leading-relaxed">
                   We changed that. Starting with a single collection and a strict commitment to quality, we built the first luxury jewelry brand explicitly designed for pickleball culture — and for the broader world of sport-inspired fine jewelry that will follow.
                 </p>
-                <p className="font-sans text-base text-ivory/70 leading-relaxed">
+                <p className="font-sans text-base text-ivory/80 leading-relaxed">
                   Every piece we create begins with a question: does this feel like a trophy? Like something you might pass down? If the answer is anything less than yes, we start over.
                 </p>
               </div>
@@ -82,7 +82,7 @@ export default function StoryPage() {
               <StaggerItem key={word}>
                 <div className="border border-white/10 p-6 hover:border-gold/30 transition-colors duration-500 group">
                   <h3 className="font-serif text-xl text-gold mb-3 group-hover:text-gold-light transition-colors duration-300">{word}</h3>
-                  <p className="font-sans text-xs text-silver/40 leading-relaxed">{body}</p>
+                  <p className="font-sans text-xs text-silver/70 leading-relaxed">{body}</p>
                 </div>
               </StaggerItem>
             ))}
@@ -94,7 +94,7 @@ export default function StoryPage() {
       <div className="py-20 md:py-28">
         <div className="container-luxury max-w-2xl mx-auto">
           <AnimatedSection className="text-center mb-16">
-            <p className="label-brand text-ivory/30 mb-4">Milestones</p>
+            <p className="label-brand text-ivory/55 mb-4">Milestones</p>
             <h2 className="font-serif text-display-sm text-ivory">A brief history.</h2>
           </AnimatedSection>
 
@@ -112,8 +112,8 @@ export default function StoryPage() {
                       <div className="absolute right-[-1.55rem] top-2 w-3 h-3 rounded-full border-2 border-gold bg-black z-10" />
                     </div>
                     <div className="pt-0.5">
-                      <p className="font-serif text-xl text-ivory mb-2">{m.event}</p>
-                      <p className="font-sans text-sm text-silver/50 leading-relaxed">{m.detail}</p>
+                      <h3 className="font-serif text-xl text-ivory mb-2">{m.event}</h3>
+                      <p className="font-sans text-sm text-silver/75 leading-relaxed">{m.detail}</p>
                     </div>
                   </div>
                 </StaggerItem>
@@ -131,7 +131,7 @@ export default function StoryPage() {
             <h2 className="font-serif text-display-sm text-ivory mb-5">
               Your piece. Your story.
             </h2>
-            <p className="font-sans text-silver/40 text-sm leading-relaxed mb-8">
+            <p className="font-sans text-silver/70 text-sm leading-relaxed mb-8">
               Everything we&apos;ve built leads to one place — a piece of jewelry that carries the weight of your game.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

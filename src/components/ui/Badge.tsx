@@ -12,8 +12,8 @@ const labelConfig: Record<string, { text: string; classes: string }> = {
   limited:    { text: 'Limited',    classes: 'bg-black text-gold border border-gold/30' },
   bestseller: { text: 'Best Seller', classes: 'bg-ivory text-black' },
   custom:     { text: 'Custom',     classes: 'bg-charcoal text-silver border border-silver/20' },
-  exclusive:  { text: 'Exclusive',  classes: 'bg-gold-dark text-ivory' },
-  'sold-out': { text: 'Sold Out',   classes: 'bg-charcoal-light text-silver/60 line-through' },
+  exclusive:  { text: 'Exclusive',  classes: 'bg-gold-deep text-ivory' },
+  'sold-out': { text: 'Sold Out',   classes: 'bg-charcoal-light text-silver line-through' },
 }
 
 const sizeClasses = {

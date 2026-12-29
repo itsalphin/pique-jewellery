@@ -1,12 +1,15 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Heart, Share2, Shield, Truck, RotateCcw, Star, ChevronDown } from 'lucide-react'
+import { Shield, Truck, RotateCcw, Star } from 'lucide-react'
 import { getProductBySlug, products, formatPrice } from '@/lib/data'
 import { breadcrumbJsonLd } from '@/lib/seo'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
-import AnimatedSection, { StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection'
+import OptionGroup from '@/components/ui/OptionGroup'
+import ShareButton from '@/components/ui/ShareButton'
+import WishlistButton from '@/components/ui/WishlistButton'
+import AnimatedSection from '@/components/ui/AnimatedSection'
 import ProductPageClient from './ProductPageClient'
 
 interface Props {
@@ -22,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = getProductBySlug(slug)
   if (!product) return {}
   return {
-    title: product.metaTitle ?? `${product.name} — ${product.subtitle ?? 'Luxury Jewelry'}`,
+    title: product.metaTitle ? { absolute: product.metaTitle } : `${product.name} — ${product.subtitle ?? 'Luxury Jewelry'}`,
     description: product.metaDescription ?? product.description,
     openGraph: {
       title: product.name,
@@ -82,17 +85,17 @@ export default async function ProductPage({ params }: Props) {
         <div className="bg-black" style={{ height: '160px' }} />
 
         {/* Breadcrumb */}
-        <div className="border-b border-white/5 bg-black">
-          <div className="container-luxury py-4 flex items-center gap-2">
-            <Link href="/" className="font-sans text-[0.6rem] text-ivory/30 hover:text-gold transition-colors tracking-wide">Home</Link>
-            <span className="text-ivory/20">/</span>
-            <Link href="/collections" className="font-sans text-[0.6rem] text-ivory/30 hover:text-gold transition-colors tracking-wide">Collections</Link>
-            <span className="text-ivory/20">/</span>
-            <Link href={`/collections/${product.collection}`} className="font-sans text-[0.6rem] text-ivory/30 hover:text-gold transition-colors tracking-wide capitalize">{product.collection}</Link>
-            <span className="text-ivory/20">/</span>
-            <span className="font-sans text-[0.6rem] text-ivory/60 tracking-wide">{product.name}</span>
-          </div>
-        </div>
+        <nav aria-label="Breadcrumb" className="border-b border-white/5 bg-black">
+          <ol className="container-luxury py-4 flex flex-wrap items-center gap-2 font-sans text-[0.6rem] text-ivory/55 tracking-wide">
+            <li><Link href="/" className="hover:text-gold transition-colors">Home</Link></li>
+            <li aria-hidden="true">/</li>
+            <li><Link href="/collections" className="hover:text-gold transition-colors">Collections</Link></li>
+            <li aria-hidden="true">/</li>
+            <li><Link href={`/collections/${product.collection}`} className="hover:text-gold transition-colors capitalize">{product.collection}</Link></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="text-ivory/80">{product.name}</li>
+          </ol>
+        </nav>
 
         {/* Product layout */}
         <div className="container-luxury py-10 md:py-16">
@@ -114,7 +117,7 @@ export default async function ProductPage({ params }: Props) {
                 {/* Collection */}
                 <Link
                   href={`/collections/${product.collection}`}
-                  className="label-brand text-gold/70 text-[0.6rem] hover:text-gold transition-colors block mb-2"
+                  className="label-brand text-gold/80 text-[0.6rem] hover:text-gold transition-colors block mb-2"
                 >
                   {product.collection.toUpperCase()} COLLECTION
                 </Link>
@@ -124,17 +127,17 @@ export default async function ProductPage({ params }: Props) {
                   {product.name}
                 </h1>
                 {product.subtitle && (
-                  <p className="font-sans text-sm text-silver/40 mb-5">{product.subtitle}</p>
+                  <p className="font-sans text-sm text-silver/70 mb-5">{product.subtitle}</p>
                 )}
 
                 {/* Rating */}
                 <div className="flex items-center gap-2 mb-6">
                   <div className="flex items-center gap-0.5">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} size={11} fill="#C9A84C" className="text-gold" />
+                      <Star aria-hidden="true" key={i} size={11} fill="#C9A84C" className="text-gold" />
                     ))}
                   </div>
-                  <span className="font-sans text-xs text-silver/40">5.0 (12 reviews)</span>
+                  <span className="font-sans text-xs text-silver/70">5.0 (12 reviews)</span>
                 </div>
 
                 {/* Price */}
@@ -144,80 +147,69 @@ export default async function ProductPage({ params }: Props) {
                       ? `From ${formatPrice(product.priceRange.min)}`
                       : formatPrice(product.variants[0]?.price ?? product.price)}
                   </p>
-                  <p className="font-sans text-xs text-ivory/30">
+                  <p className="font-sans text-xs text-ivory/55">
                     Free shipping · {product.shippingDays}
                   </p>
                 </div>
 
                 {/* Variant selector */}
                 {product.variants.length > 1 && (
-                  <div className="mb-6">
-                    <p className="label-brand text-silver/50 text-[0.6rem] mb-3">Metal</p>
-                    <div className="flex flex-wrap gap-2">
-                      {product.variants.map((v, i) => (
-                        <button
-                          key={v.id}
-                          className={`px-4 py-2 font-sans text-[0.6rem] tracking-wide border transition-all duration-300 ${
-                            i === 0
-                              ? 'border-white bg-white text-black'
-                              : 'border-white/10 text-ivory/60 hover:border-white hover:text-ivory'
-                          } ${!v.inStock ? 'opacity-40 cursor-not-allowed line-through' : ''}`}
-                          disabled={!v.inStock}
-                        >
-                          {v.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <OptionGroup
+                    label="Metal"
+                    options={product.variants.map(v => ({ id: v.id, label: v.name, disabled: !v.inStock }))}
+                    defaultSelected={product.variants[0].id}
+                  />
                 )}
 
                 {/* Custom options */}
                 {product.isCustomizable && product.customOptions?.map(opt => (
-                  <div key={opt.id} className="mb-6">
-                    <p className="label-brand text-silver/50 text-[0.6rem] mb-3">
-                      {opt.label} {opt.required && <span className="text-gold">*</span>}
-                    </p>
-                    {opt.type === 'engraving' ? (
+                  opt.type === 'engraving' ? (
+                    <div key={opt.id} className="mb-6">
+                      <label htmlFor={opt.id} className="label-brand text-silver/75 text-[0.6rem] mb-3 block">
+                        {opt.label}
+                        {opt.required && (
+                          <>
+                            <span className="text-gold" aria-hidden="true"> *</span>
+                            <span className="sr-only"> (required)</span>
+                          </>
+                        )}
+                      </label>
                       <input
+                        id={opt.id}
                         type="text"
                         placeholder={opt.placeholder}
                         maxLength={opt.maxLength}
-                        className="input-luxury"
+                        required={opt.required}
+                        aria-describedby={opt.maxLength ? `${opt.id}-limit` : undefined}
+                        className="input-luxury input-luxury-dark"
                       />
-                    ) : opt.choices && (
-                      <div className="flex flex-wrap gap-2">
-                        {opt.choices.map(c => (
-                          <button
-                            key={c.id}
-                            className="px-3 py-1.5 font-sans text-[0.6rem] border border-white/10 hover:border-gold hover:text-gold transition-colors"
-                          >
-                            {c.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                      {opt.maxLength && (
+                        <p id={`${opt.id}-limit`} className="font-sans text-[0.6rem] text-silver/70 mt-2">
+                          Up to {opt.maxLength} {opt.maxLength === 1 ? 'character' : 'characters'}
+                        </p>
+                      )}
+                    </div>
+                  ) : opt.choices && (
+                    <OptionGroup key={opt.id} label={opt.label} options={opt.choices} required={opt.required} />
+                  )
                 ))}
 
                 {/* Add to cart */}
                 <div className="flex flex-col sm:flex-row gap-3 mb-8">
-                  <Button variant="gold" size="lg" fullWidth href="#">
+                  {/* A button, not a link to "#". It still has to be connected to the bag. */}
+                  <Button variant="gold" size="lg" fullWidth>
                     Add to Cart
                   </Button>
-                  <button className="flex-shrink-0 w-12 h-12 border border-white/10 flex items-center justify-center hover:border-gold hover:text-gold transition-colors">
-                    <Heart size={18} strokeWidth={1.5} />
-                  </button>
-                  <button className="flex-shrink-0 w-12 h-12 border border-white/10 flex items-center justify-center hover:border-gold hover:text-gold transition-colors">
-                    <Share2 size={18} strokeWidth={1.5} />
-                  </button>
+                  <WishlistButton productId={product.id} productName={product.name} variant="box" />
+                  <ShareButton title={product.name} />
                 </div>
 
                 {/* Gift option */}
                 <div className="border border-gold/20 bg-gold/5 px-4 py-3 flex items-center gap-3 mb-8">
-                  <span className="text-gold text-lg">🎁</span>
+                  <span className="text-gold text-lg" aria-hidden="true">🎁</span>
                   <div>
                     <p className="font-sans text-xs text-ivory font-medium">Send as a gift</p>
-                    <p className="font-sans text-[0.6rem] text-silver/40">Add gifting at checkout</p>
+                    <p className="font-sans text-[0.6rem] text-silver/70">Add gifting at checkout</p>
                   </div>
                 </div>
 
@@ -229,15 +221,15 @@ export default async function ProductPage({ params }: Props) {
                     { icon: Shield, label: 'Warranty', sub: product.warranty },
                   ].map(({ icon: Icon, label, sub }) => (
                     <div key={label} className="text-center">
-                      <Icon size={16} className="text-gold mx-auto mb-1.5" strokeWidth={1.5} />
+                      <Icon aria-hidden="true" size={16} className="text-gold mx-auto mb-1.5" strokeWidth={1.5} />
                       <p className="font-sans text-[0.6rem] text-ivory font-medium">{label}</p>
-                      <p className="font-sans text-[0.55rem] text-silver/40">{sub}</p>
+                      <p className="font-sans text-[0.55rem] text-silver/70">{sub}</p>
                     </div>
                   ))}
                 </div>
 
                 {/* Product specs */}
-                <div className="space-y-0">
+                <dl className="space-y-0">
                   {[
                     { label: 'Materials', value: product.materials.join(', ') },
                     product.dimensions && { label: 'Dimensions', value: product.dimensions },
@@ -249,12 +241,12 @@ export default async function ProductPage({ params }: Props) {
                     const s = spec as { label: string; value: string }
                     return (
                       <div key={s.label} className="flex gap-4 py-3 border-b border-white/5">
-                        <span className="font-sans text-[0.6rem] text-ivory/30 tracking-wide uppercase w-28 flex-shrink-0">{s.label}</span>
-                        <span className="font-sans text-xs text-ivory/70 leading-relaxed">{s.value}</span>
+                        <dt className="font-sans text-[0.6rem] text-ivory/55 tracking-wide uppercase w-28 flex-shrink-0">{s.label}</dt>
+                        <dd className="font-sans text-xs text-ivory/80 leading-relaxed">{s.value}</dd>
                       </div>
                     )
                   })}
-                </div>
+                </dl>
               </AnimatedSection>
             </div>
           </div>
@@ -264,14 +256,14 @@ export default async function ProductPage({ params }: Props) {
         <div className="border-t border-white/5 bg-charcoal py-16">
           <div className="container-luxury max-w-reading mx-auto">
             <AnimatedSection>
-              <p className="label-brand text-ivory/30 mb-6">About This Piece</p>
-              <p className="font-sans text-base text-ivory/70 leading-relaxed mb-6">
+              <h2 className="label-brand text-ivory/55 mb-6">About This Piece</h2>
+              <p className="font-sans text-base text-ivory/80 leading-relaxed mb-6">
                 {product.longDescription ?? product.description}
               </p>
               {product.careInstructions && (
                 <>
-                  <p className="label-brand text-ivory/30 mt-8 mb-3">Care Instructions</p>
-                  <p className="font-sans text-sm text-silver/50 leading-relaxed">
+                  <h2 className="label-brand text-ivory/55 mt-8 mb-3">Care Instructions</h2>
+                  <p className="font-sans text-sm text-silver/75 leading-relaxed">
                     {product.careInstructions}
                   </p>
                 </>
