@@ -20,7 +20,7 @@ A premium e-commerce storefront for luxury pickleball-inspired jewelry, built wi
 - Shopping cart with promo code support
 - Cookie consent with granular preferences
 - Google Analytics integration
-- WCAG accessibility compliance
+- Accessibility fixes, tested against WCAG 2.2 AA with axe-core, the keyboard and a phone-size screen
 - Rate-limited API routes
 - Security headers (CSP, HSTS, XSS protection)
 
